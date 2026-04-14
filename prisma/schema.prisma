@@ -1,0 +1,119 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("CUSTOMER") // "ADMIN" or "CUSTOMER"
+  isVerified Boolean @default(false)
+  verificationCode String?
+  phone     String?
+  address   String?
+  country   String?
+  state     String?
+  orders    Order[]
+  savedCards SavedCard[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  stock       Int      @default(0)
+  imageUrl    String?
+  category    String?
+  isOnSale    Boolean  @default(false)
+  freeShipping Boolean @default(false)
+  fastShipping Boolean @default(false)
+  isHotSale   Boolean  @default(false)
+  orders      OrderItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  total           Float
+  status          String   @default("PENDING") // PENDING, PAID, SHIPPED, DELIVERED
+  
+  // Shipping Information (Snapshot at time of purchase)
+  customerName    String?
+  customerEmail   String?
+  customerPhone   String?
+  shippingAddress String?
+  shippingCity    String?
+  shippingState   String?
+  shippingZip     String?
+  
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  items           OrderItem[]
+  shippedAt       DateTime?
+  logisticsStatus String? @default("Preparando")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float    // Price per unit at purchase time
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String
+  phone     String
+  email     String
+  createdAt DateTime @default(now())
+}
+
+model PaymentMethod {
+  id        String   @id @default(cuid())
+  provider  String   @unique
+  name      String
+  isActive  Boolean  @default(false)
+  publicKey String?
+  secretKey String?
+  updatedAt DateTime @updatedAt
+}
+
+model SavedCard {
+  id        String   @id @default(cuid())
+  brand     String   // "visa", "mastercard", etc.
+  last4     String   // Only last 4 digits
+  expiry    String   // "MM/YY"
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model SliderImage {
+  id        String   @id @default(cuid())
+  url       String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
