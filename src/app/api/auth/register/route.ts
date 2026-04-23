@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { encrypt } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { sendVerificationEmail } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
@@ -35,14 +36,12 @@ export async function POST(req: Request) {
       }
     });
 
-    console.log(`
-      -----------------------------------------
-      [EMAIL SIMULATOR] 📧
-      TO: ${email}
-      SUBJECT: Verifica tu cuenta en DOTICO
-      CODE: ${verificationCode}
-      -----------------------------------------
-    `);
+    // Desplegamos correo electrónico real usando SMTP/Nodemailer
+    const emailSent = await sendVerificationEmail(email, verificationCode);
+    
+    if (!emailSent) {
+      console.warn("No se pudo enviar el correo en tiempo real. Revisa credenciales.");
+    }
 
     return NextResponse.json({ 
       message: 'Usuario registrado. Por favor verifica tu correo.', 

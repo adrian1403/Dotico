@@ -3,6 +3,8 @@ import ProductCard from "@/components/ui/ProductCard";
 import Link from "next/link";
 import HeroSlider from "@/components/ui/HeroSlider";
 
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
   const products = await prisma.product.findMany({
     take: 8,

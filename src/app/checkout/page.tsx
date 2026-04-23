@@ -10,17 +10,32 @@ export default function CheckoutPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [selectedMethod, setSelectedMethod] = useState<string>("");
+  const [showMobileSummary, setShowMobileSummary] = useState(false);
 
   useEffect(() => {
     // Load active payment methods
     fetch('/api/payment-methods-public')
       .then(res => res.json())
       .then(data => {
-        if (data && Array.isArray(data)) {
+        if (data && Array.isArray(data) && data.length > 0) {
           setPaymentMethods(data);
+          setSelectedMethod(data[0].provider);
+        } else {
+          // Fallback static method for redesign demonstration
+          const fallback = [{ id: 'static-card', provider: 'visa_mastercard', name: 'Tarjeta de crédito o débito' }];
+          setPaymentMethods(fallback);
+          setSelectedMethod('visa_mastercard');
         }
       })
-      .catch(err => console.error("Error loading payments", err));
+      .catch(err => {
+        console.error("Error loading payments", err);
+        // Fallback on error too
+        const fallback = [{ id: 'static-card', provider: 'visa_mastercard', name: 'Tarjeta de crédito o débito' }];
+        setPaymentMethods(fallback);
+        setSelectedMethod('visa_mastercard');
+      });
   }, []);
 
   if (cart.length === 0 && !loading) {
@@ -78,131 +93,382 @@ export default function CheckoutPage() {
     }
   };
 
+  const faqs = [
+    { q: "¿Es seguro mi pago?", a: "Utilizamos encriptación SSL de 256 bits para garantizar que tu información esté 100% protegida." },
+    { q: "¿Cuánto tarda el envío?", a: "El tiempo estimado de entrega es de 3 a 5 días hábiles dependiendo de tu ubicación." },
+    { q: "¿Puedo cancelar mi orden?", a: "Puedes cancelar tu orden dentro de las primeras 12 horas después de la compra." }
+  ];
+
   return (
-    <div className="min-h-screen bg-brand-50 py-12 px-6">
-      <div className="container mx-auto max-w-6xl">
-        <header className="mb-12">
-          <Link href="/" className="text-[10px] font-black uppercase tracking-widest text-brand-400 hover:text-brand-900 transition-colors">← Volver a la tienda</Link>
-          <h1 className="text-4xl md:text-5xl font-black text-brand-900 mt-4 uppercase tracking-tighter">Finalizar Compra</h1>
-        </header>
+    <div className="min-h-screen bg-white overflow-x-hidden">
+      {/* Header Minimalista */}
+      <header className="border-b border-brand-100 py-4 sm:py-6 bg-white sticky top-0 z-[60]">
+        <div className="container mx-auto px-4 sm:px-6 max-w-7xl flex justify-between items-center">
+          <Link href="/productos" className="text-[10px] font-bold uppercase tracking-widest text-brand-500 hover:text-brand-900 transition-colors flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" />
+            </svg>
+            <span className="hidden sm:inline">Volver a la tienda</span>
+            <span className="sm:hidden">Volver</span>
+          </Link>
+          <div className="text-sm font-black uppercase tracking-tighter">Checkout</div>
+        </div>
+      </header>
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Form Side */}
-          <div className="lg:col-span-7 space-y-8">
-            <section className="bg-white p-8 md:p-10 rounded-[2.5rem] shadow-sm border border-brand-100">
-              <h2 className="text-xl font-black text-brand-900 uppercase tracking-tight mb-6 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-brand-50 flex items-center justify-center text-sm">1</span>
-                Información de contacto
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" name="name" placeholder="Nombre completo" required className="bg-brand-50 border border-brand-100 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-brand-900/10 focus:outline-none" />
-                <input type="email" name="email" placeholder="Correo electrónico" required className="bg-brand-50 border border-brand-100 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-brand-900/10 focus:outline-none" />
-                <input type="tel" name="phone" placeholder="Teléfono" required className="bg-brand-50 border border-brand-100 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-brand-900/10 focus:outline-none md:col-span-2" />
+      {/* Resumen Móvil Colapsable */}
+      <div className="lg:hidden sticky top-[61px] z-50 bg-brand-50 border-b border-brand-100">
+        <button 
+          onClick={() => setShowMobileSummary(!showMobileSummary)}
+          className="w-full px-6 py-4 flex justify-between items-center text-left"
+        >
+          <div className="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span className="text-[10px] font-black uppercase tracking-widest">
+              {showMobileSummary ? 'Ocultar pedido' : 'Mostrar pedido'}
+            </span>
+            <svg xmlns="http://www.w3.org/2000/svg" className={`h-3 w-3 transition-transform ${showMobileSummary ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+          <span className="text-sm font-black italic text-brand-900">${totalPrice.toLocaleString()}</span>
+        </button>
+
+        {showMobileSummary && (
+          <div className="px-6 pb-6 animate-in slide-in-from-top-4 duration-300">
+            <div className="space-y-6 pt-6 border-t border-brand-100">
+              {cart.map((item) => (
+                <div key={item.id} className="flex justify-between items-center gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="relative pt-1 pr-1">
+                      <div className="w-12 h-12 bg-white rounded-lg border border-brand-100 overflow-hidden">
+                        {item.imageUrl && <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />}
+                      </div>
+                      <span className="absolute top-0 right-0 w-4 h-4 bg-brand-900 text-white text-[8px] font-black rounded-full flex items-center justify-center translate-x-1/4 -translate-y-1/4 shadow-sm">
+                        {item.quantity}
+                      </span>
+                    </div>
+                    <p className="text-[10px] font-black uppercase line-clamp-1">{item.name}</p>
+                  </div>
+                  <span className="text-xs font-black italic">${(item.price * item.quantity).toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="w-full mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-12">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+
+          {/* Columna Izquierda: Formularios */}
+          <div className="lg:col-span-7 space-y-12">
+
+            {/* Express Checkout */}
+            <section>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-400 mb-4 text-center">Pago rápido</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="h-12 bg-[#5a31f4] rounded-lg flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity">
+                  <span className="text-white font-bold italic">Shop Pay</span>
+                </div>
+                <div className="h-12 bg-[#ffc439] rounded-lg flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity">
+                  <span className="text-[#003087] font-bold italic">PayPal</span>
+                </div>
+                <div className="h-12 bg-black rounded-lg flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity">
+                  <span className="text-white font-bold">G Pay</span>
+                </div>
+              </div>
+              <div className="relative flex items-center justify-center my-10">
+                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-brand-100"></div></div>
+                <span className="relative bg-white px-4 text-[10px] font-bold text-brand-300 uppercase tracking-widest">O continúa con tu pedido</span>
               </div>
             </section>
 
-            <section className="bg-white p-8 md:p-10 rounded-[2.5rem] shadow-sm border border-brand-100">
-              <h2 className="text-xl font-black text-brand-900 uppercase tracking-tight mb-6 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-brand-50 flex items-center justify-center text-sm">2</span>
-                Detalles de envío
-              </h2>
+            {/* Paso 1: Contacto */}
+            <section className="space-y-6">
+              <div className="flex items-center gap-4">
+                <span className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-900 text-white flex items-center justify-center text-xs font-black">1</span>
+                <h2 className="text-xl font-black uppercase tracking-tight">Información de contacto</h2>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" name="address" placeholder="Dirección y Número" required className="bg-brand-50 border border-brand-100 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-brand-900/10 focus:outline-none md:col-span-2" />
-                <input type="text" name="city" placeholder="Ciudad" required className="bg-brand-50 border border-brand-100 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-brand-900/10 focus:outline-none" />
-                <input type="text" name="state" placeholder="Estado / Provincia" required className="bg-brand-50 border border-brand-100 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-brand-900/10 focus:outline-none" />
-                <input type="text" name="zip" placeholder="Código Postal" required className="bg-brand-50 border border-brand-100 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-brand-900/10 focus:outline-none" />
+                <div className="space-y-1 md:col-span-2">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-brand-400 ml-1">Correo electrónico</label>
+                  <input type="email" name="email" required className="w-full border-b-2 border-brand-100 focus:border-brand-900 p-4 text-sm focus:outline-none transition-colors bg-transparent" placeholder="ejemplo@correo.com" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-brand-400 ml-1">Nombre</label>
+                  <input type="text" name="name" required className="w-full border-b-2 border-brand-100 focus:border-brand-900 p-4 text-sm focus:outline-none transition-colors bg-transparent" placeholder="Tu nombre" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-brand-400 ml-1">Teléfono</label>
+                  <input type="tel" name="phone" required className="w-full border-b-2 border-brand-100 focus:border-brand-900 p-4 text-sm focus:outline-none transition-colors bg-transparent" placeholder="55 0000 0000" />
+                </div>
               </div>
             </section>
 
-            <section className="bg-white p-8 md:p-10 rounded-[2.5rem] shadow-sm border border-brand-100">
-              <h2 className="text-xl font-black text-brand-900 uppercase tracking-tight mb-6 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-brand-50 flex items-center justify-center text-sm">3</span>
-                Método de pago
-              </h2>
-              <div className="space-y-3">
+            {/* Paso 2: Envío */}
+            <section className="space-y-6 pt-6">
+              <div className="flex items-center gap-4">
+                <span className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-900 text-white flex items-center justify-center text-xs font-black">2</span>
+                <h2 className="text-xl font-black uppercase tracking-tight">Dirección de envío</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1 md:col-span-2">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-brand-400 ml-1">Calle y número</label>
+                  <input type="text" name="address" required className="w-full border-b-2 border-brand-100 focus:border-brand-900 p-4 text-sm focus:outline-none transition-colors bg-transparent" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-brand-400 ml-1">Ciudad</label>
+                  <input type="text" name="city" required className="w-full border-b-2 border-brand-100 focus:border-brand-900 p-4 text-sm focus:outline-none transition-colors bg-transparent" />
+                </div>
+                <div className="space-y-1 text-center md:text-left">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-brand-400 ml-1">Estado</label>
+                  <input type="text" name="state" required className="w-full border-b-2 border-brand-100 focus:border-brand-900 p-4 text-sm focus:outline-none transition-colors bg-transparent" />
+                </div>
+                <div className="space-y-1 md:col-span-2">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-brand-400 ml-1">Código Postal</label>
+                  <input type="text" name="zip" required className="w-full border-b-2 border-brand-100 focus:border-brand-900 p-4 text-sm focus:outline-none transition-colors bg-transparent" />
+                </div>
+              </div>
+            </section>
+
+            {/* Paso 3: Pago */}
+            <section className="space-y-6 pt-6">
+              <div className="flex items-center gap-4">
+                <span className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-900 text-white flex items-center justify-center text-xs font-black">3</span>
+                <h2 className="text-xl font-black uppercase tracking-tight">Método de pago</h2>
+              </div>
+              <div className="border border-brand-100 rounded-2xl overflow-visible divide-y divide-brand-100 bg-white">
                 {paymentMethods.length > 0 ? (
                   paymentMethods.map((m, index) => (
-                    <label key={m.id} className="flex items-center justify-between p-5 bg-brand-50 rounded-[2rem] border border-brand-100 cursor-pointer hover:border-brand-900/20 transition-all select-none group">
-                      <div className="flex items-center gap-4">
-                        <div className="relative flex items-center justify-center">
-                          <input 
-                            type="radio" 
-                            name="paymentMethod" 
-                            value={m.provider} 
-                            required 
-                            defaultChecked={index === 0}
-                            className="w-5 h-5 text-brand-900 border-brand-200 focus:ring-brand-900/10 cursor-pointer" 
+                    <div key={m.id}>
+                      <label className={`flex items-center justify-between p-6 cursor-pointer hover:bg-brand-50 transition-colors select-none group ${selectedMethod === m.provider ? 'bg-brand-50' : ''} ${index === 0 ? 'rounded-t-2xl' : ''} ${index === paymentMethods.length - 1 ? 'rounded-b-2xl' : ''}`}>
+                        <div className="flex items-center gap-4">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value={m.provider}
+                            required
+                            checked={selectedMethod === m.provider}
+                            onChange={() => setSelectedMethod(m.provider)}
+                            className="w-4 h-4 text-brand-900 border-brand-200 focus:ring-brand-900/10 cursor-pointer"
+                          />
+                          <div className="space-y-0.5">
+                            <span className="text-sm font-black uppercase tracking-tight text-brand-900">{m.name}</span>
+                            <p className="text-[10px] text-brand-400 font-medium">Pago seguro via {m.provider}</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-1 sm:gap-2 flex-wrap justify-end max-w-[150px] sm:max-w-none">
+                          {m.provider === 'visa_mastercard' ? (
+                            <div className="flex gap-2 items-center">
+                              {/* More Icon with Tooltip */}
+                              <div className="relative group">
+                                <div className="w-10 h-8 sm:w-16 sm:h-12 bg-white border border-brand-100 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm cursor-help transition-colors group-hover:border-brand-300">
+                                  <span className="text-[10px] sm:text-xs font-black text-brand-300">+5</span>
+                                </div>
+
+                                {/* Tooltip Content */}
+                                <div className="absolute bottom-full left-0 mb-4 w-[260px] sm:w-80 bg-[#1a1a1a] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-6 shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[100] pointer-events-none">
+                                  <div className="grid grid-cols-3 gap-3 sm:gap-4">
+                                    <div className="w-full h-10 sm:h-12 bg-white border border-brand-100 rounded-lg sm:rounded-xl flex items-center justify-center p-1 sm:p-2 shadow-sm text-[8px] font-black text-[#ff6000]">DISCOVER</div>
+                                    <div className="w-full h-10 sm:h-12 bg-white border border-brand-100 rounded-lg sm:rounded-xl flex items-center justify-center p-1 sm:p-2 shadow-sm text-[8px] font-black text-[#003087] italic">Diners</div>
+                                    <div className="w-full h-10 sm:h-12 bg-white border border-brand-100 rounded-lg sm:rounded-xl flex items-center justify-center p-1 sm:p-2 shadow-sm text-[8px] font-black text-[#00524d]">ELO</div>
+                                    <div className="w-full h-10 sm:h-12 bg-white border border-brand-100 rounded-lg sm:rounded-xl flex items-center justify-center p-1 sm:p-2 shadow-sm text-[9px] font-black flex-col leading-none">
+                                      <span className="text-blue-500">J</span>
+                                      <span className="text-red-500">C</span>
+                                      <span className="text-green-500">B</span>
+                                    </div>
+                                    <div className="w-full h-10 sm:h-12 bg-white border border-brand-100 rounded-lg sm:rounded-xl flex items-center justify-center p-1 sm:p-2 shadow-sm text-[8px] font-black text-[#003980]">UnionPay</div>
+                                  </div>
+                                  {/* Triangle arrow */}
+                                  <div className="absolute top-full left-4 border-[10px] border-transparent border-t-[#1a1a1a]"></div>
+                                </div>
+                              </div>
+
+                              {/* Visa Logo */}
+                              <div className="w-12 h-8 sm:w-20 sm:h-12 flex items-center justify-center shadow-sm rounded-lg sm:rounded-xl overflow-hidden border border-brand-100 bg-white">
+                                <svg viewBox="0 0 38 24" xmlns="http://www.w3.org/2000/svg" role="img" width="38" height="24" aria-labelledby="pi-visa" className="w-full h-full p-1 sm:p-2">
+                                  <title id="pi-visa">Visa</title>
+                                  <path opacity=".07" d="M35 0H3C1.3 0 0 1.3 0 3v18c0 1.7 1.4 3 3 3h32c1.7 0 3-1.3 3-3V3c0-1.7-1.4-3-3-3z" />
+                                  <path fill="#fff" d="M35 1c1.1 0 2 .9 2 2v18c0 1.1-.9 2-2 2H3c-1.1 0-2-.9-2-2V3c0-1.1.9-2 2-2h32" />
+                                  <path d="M28.3 10.1H28c-.4 1-.7 1.5-1 3h1.9c-.3-1.5-.3-2.2-.6-3zm2.9 5.9h-1.7c-.1 0-.1 0-.2-.1l-.2-.9-.1-.2h-2.4c-.1 0-.2 0-.2.2l-.3.9c0 .1-.1.1-.1.1h-2.1l.2-.5L27 8.7c0-.5.3-.7.8-.7h1.5c.1 0 .2 0 .2.2l1.4 6.5c.1.4.2.7.2 1.1.1.1.1.1.1.2zm-13.4-.3l.4-1.8c.1 0 .2.1.2.1.7.3 1.4.5 2.1.4.2 0 .5-.1.7-.2.5-.2.5-.7.1-1.1-.2-.2-.5-.3-.8-.5-.4-.2-.8-.4-1.1-.7-1.2-1-.8-2.4-.1-3.1.6-.4.9-.8 1.7-.8 1.2 0 2.5 0 3.1.2h.1c-.1.6-.2 1.1-.4 1.7-.5-.2-1-.4-1.5-.4-.3 0-.6 0-.9.1-.2 0-.3.1-.4.2-.2.2-.2.5 0 .7l.5.4c.4.2.8.4 1.1.6.5.3 1 .8 1.1 1.4.2.9-.1 1.7-.9 2.3-.5.4-.7.6-1.4.6-1.4 0-2.5.1-3.4-.2-.1.2-.1.2-.2.1zm-3.5.3c.1-.7.1-.7.2-1 .5-2.2 1-4.5 1.4-6.7.1-.2.1-.3.3-.3H18c-.2 1.2-.4 2.1-.7 3.2-.3 1.5-.6 3-1 4.5 0 .2-.1.2-.3.2M5 8.2c0-.1.2-.2.3-.2h3.4c.5 0 .9.3 1 .8l.9 4.4c0 .1 0 .1.1.2 0-.1.1-.1.1-.1l2.1-5.1c-.1-.1 0-.2.1-.2h2.1c0 .1 0 .1-.1.2l-3.1 7.3c-.1.2-.1.3-.2.4-.1.1-.3 0-.5 0H9.7c-.1 0-.2 0-.2-.2L7.9 9.5c-.2-.2-.5-.5-.9-.6-.6-.3-1.7-.5-1.9-.5L5 8.2z" fill="#142688" />
+                                </svg>
+                              </div>
+                              {/* Mastercard Logo */}
+                              <div className="w-12 h-8 sm:w-20 sm:h-12 bg-white border border-brand-100 rounded-lg sm:rounded-xl flex items-center justify-center p-1 sm:p-2 shadow-sm">
+                                <svg viewBox="0 0 24 24" className="w-full h-full">
+                                  <circle cx="9" cy="12" r="7" fill="#eb001b" opacity="0.8" />
+                                  <circle cx="15" cy="12" r="7" fill="#f79e1b" opacity="0.8" />
+                                </svg>
+                              </div>
+                              {/* Amex Logo */}
+                              <div className="w-12 h-8 sm:w-20 sm:h-12 bg-[#0070cd] rounded-lg sm:rounded-xl flex items-center justify-center p-1 sm:p-2 shadow-sm">
+                                <span className="text-[10px] sm:text-sm text-white font-black italic tracking-tighter">AMEX</span>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="px-4 py-2 bg-brand-100 rounded-lg text-[10px] font-black uppercase opacity-60 shadow-sm">{m.name}</div>
+                          )}
+                        </div>
+                      </label>
+
+                      {/* Card Details Drawer (Only for visa_mastercard) */}
+                      {m.provider === 'visa_mastercard' && selectedMethod === 'visa_mastercard' && (
+                        <div className="p-6 bg-[#f9f9f9] border-t border-brand-100 space-y-4 animate-in slide-in-from-top-2 duration-300">
+                          <div className="relative">
+                            <input
+                              type="text"
+                              placeholder="Número de tarjeta"
+                              className="w-full bg-white border border-brand-200 rounded-lg p-4 text-sm focus:outline-none focus:border-brand-900 transition-colors pr-12"
+                            />
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <input
+                              type="text"
+                              placeholder="Fecha de vencimiento (MM / AA)"
+                              className="w-full bg-white border border-brand-200 rounded-lg p-4 text-sm focus:outline-none focus:border-brand-900 transition-colors"
+                            />
+                            <div className="relative">
+                              <input
+                                type="password"
+                                placeholder="Código de seguridad"
+                                className="w-full bg-white border border-brand-200 rounded-lg p-4 text-sm focus:outline-none focus:border-brand-900 transition-colors pr-12"
+                              />
+                              <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20" title="Código de 3 dígitos al reverso">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="Nombre en la tarjeta"
+                            className="w-full bg-white border border-brand-200 rounded-lg p-4 text-sm focus:outline-none focus:border-brand-900 transition-colors"
                           />
                         </div>
-                        <span className="text-sm font-black text-brand-900 uppercase tracking-tight">{m.name}</span>
-                      </div>
-                      <div className="flex gap-2 opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500">
-                        <div className="px-3 py-1 bg-white rounded-lg text-[8px] font-black uppercase tracking-widest text-brand-900 border border-brand-100 shadow-sm">
-                          {m.provider === 'visa_mastercard' ? 'VISA / MC' : m.name}
-                        </div>
-                      </div>
-                    </label>
+                      )}
+                    </div>
                   ))
                 ) : (
-                  <p className="text-sm text-brand-400 italic">No hay métodos de pago activos. Contacta a soporte.</p>
+                  <p className="p-6 text-sm text-brand-400 italic">No hay métodos de pago activos.</p>
                 )}
               </div>
             </section>
           </div>
 
-          {/* Summary Side */}
-          <aside className="lg:col-span-5 sticky top-32">
-            <div className="bg-[#00397c] text-white p-8 md:p-10 rounded-[2.5rem] shadow-2xl">
-              <h3 className="text-sm font-black uppercase tracking-[0.2em] opacity-40 mb-8">Resumen de orden</h3>
-              
-              <div className="space-y-6 mb-8 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+          {/* Columna Derecha: Resumen (Sticky) */}
+          <aside className="lg:col-span-5 space-y-8 pb-32 lg:pb-0">
+            <div className="bg-brand-50 p-6 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] sticky top-32 border border-brand-100/50 shadow-sm">
+              <h3 className="text-sm font-black uppercase tracking-[0.2em] text-brand-400 mb-8">Tu Pedido</h3>
+
+              <div className="space-y-6 mb-8 max-h-[300px] overflow-y-auto pt-2 pr-3 custom-scrollbar">
                 {cart.map((item) => (
                   <div key={item.id} className="flex justify-between items-center gap-4">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-white/10 rounded-xl overflow-hidden flex-shrink-0">
-                        {item.imageUrl && <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />}
+                      <div className="relative">
+                        <div className="w-16 h-16 bg-white rounded-xl border border-brand-100 overflow-hidden flex-shrink-0">
+                          {item.imageUrl && <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />}
+                        </div>
+                        <span className="absolute top-0 right-0 w-5 h-5 bg-brand-900 text-white text-[10px] font-black rounded-full flex items-center justify-center translate-x-1/3 -translate-y-1/3 shadow-sm">
+                          {item.quantity}
+                        </span>
                       </div>
                       <div>
                         <p className="text-xs font-black uppercase line-clamp-1">{item.name}</p>
-                        <p className="text-[10px] opacity-60">Cantidad: {item.quantity}</p>
+                        <p className="text-[10px] text-brand-400 font-bold uppercase tracking-widest mt-0.5">${item.price.toLocaleString()} c/u</p>
                       </div>
                     </div>
-                    <span className="text-sm font-black italic">${(item.price * item.quantity).toLocaleString()}</span>
+                    <span className="text-sm font-black italic text-brand-900">${(item.price * item.quantity).toLocaleString()}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="border-t border-white/10 pt-8 space-y-4">
-                <div className="flex justify-between text-xs font-bold uppercase tracking-widest opacity-60">
+              {/* Descuento */}
+              <div className="flex gap-2 mb-8 pt-6 border-t border-brand-100">
+                <input type="text" placeholder="Código de descuento" className="flex-1 bg-white border border-brand-200 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-brand-900 transition-colors uppercase font-bold" />
+                <button type="button" className="bg-brand-200 text-brand-600 px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-brand-900 hover:text-white transition-all">Aplicar</button>
+              </div>
+
+              <div className="space-y-4 mb-10">
+                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-brand-400">
                   <span>Subtotal</span>
                   <span>${totalPrice.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-xs font-bold uppercase tracking-widest opacity-60">
+                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-brand-400">
                   <span>Envío</span>
-                  <span>Gratis</span>
+                  <span className="text-brand-900">Gratis</span>
                 </div>
-                <div className="flex justify-between items-baseline pt-4">
+                <div className="flex justify-between items-baseline pt-4 border-t border-brand-100">
                   <span className="text-xs font-black uppercase tracking-[0.2em]">Total Final</span>
-                  <span className="text-4xl font-black italic">${totalPrice.toLocaleString()}</span>
+                  <div className="text-right">
+                    <span className="text-[10px] text-brand-500 font-bold uppercase tracking-widest mr-2">MXN</span>
+                    <span className="text-2xl sm:text-4xl font-black italic">${totalPrice.toLocaleString()}</span>
+                  </div>
                 </div>
               </div>
 
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 disabled={loading || paymentMethods.length === 0}
-                className="w-full bg-white text-[#00397c] py-6 rounded-3xl font-black uppercase tracking-[0.3em] text-xs mt-10 hover:bg-white/90 transition-all shadow-xl hover:shadow-white/10 active:scale-95 disabled:opacity-50"
+                className="w-full bg-brand-900 text-white py-6 rounded-2xl font-black uppercase tracking-[0.3em] text-[10px] hover:bg-brand-800 transition-all shadow-xl shadow-brand-900/10 active:scale-95 disabled:opacity-50"
               >
-                {loading ? "Procesando..." : "Confirmar y Pagar"}
+                {loading ? "Procesando..." : "Finalizar Pedido"}
               </button>
-              
-              <div className="mt-8 flex items-center justify-center gap-2 opacity-40">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                </svg>
-                <span className="text-[9px] font-bold uppercase tracking-widest">Pago 100% Encriptado y Seguro</span>
+
+              {/* Trust Badges */}
+              <div className="mt-12 grid grid-cols-2 gap-4 border-t border-brand-100 pt-8">
+                <div className="flex flex-col items-center text-center">
+                  <div className="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center mb-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-brand-900" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <span className="text-[8px] font-black uppercase tracking-widest leading-tight">Pago 100%<br />Seguro</span>
+                </div>
+                <div className="flex flex-col items-center text-center">
+                  <div className="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center mb-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-brand-900" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                      <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <span className="text-[8px] font-black uppercase tracking-widest leading-tight">+10,000<br />Clientes</span>
+                </div>
               </div>
+
+              {/* FAQ Accordion */}
+              <div className="mt-8 space-y-2">
+                {faqs.map((faq, i) => (
+                  <div key={i} className="border-b border-brand-100 last:border-0">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                      className="w-full py-4 flex justify-between items-center text-left"
+                    >
+                      <span className="text-[9px] font-black uppercase tracking-widest">{faq.q}</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" className={`h-3 w-3 transition-transform ${openFaq === i ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    {openFaq === i && (
+                      <div className="pb-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                        <p className="text-[10px] text-brand-500 font-medium leading-relaxed">{faq.a}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
             </div>
           </aside>
+
         </form>
       </div>
     </div>

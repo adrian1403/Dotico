@@ -5,43 +5,11 @@ import { useState, useEffect } from "react";
 export default function ChatbotWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<{role: "user" | "bot", text: string}[]>([
-    { role: "bot", text: "¡Hola! Bienvenido a Dotico. Antes de comenzar, ¿podrías dejarnos tus datos para darte un mejor seguimiento?" }
+    { role: "bot", text: "¡Hola! Bienvenido a Dotico. ¿En qué puedo ayudarte hoy?" }
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isLeadCaptured, setIsLeadCaptured] = useState(false);
   
-  // Lead form state
-  const [leadForm, setLeadForm] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: ""
-  });
-
-  const handleLeadSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    try {
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(leadForm)
-      });
-
-      if (res.ok) {
-        setIsLeadCaptured(true);
-        setMessages([
-          ...messages,
-          { role: "bot", text: `¡Gracias ${leadForm.firstName}! Ahora dime, ¿en qué puedo ayudarte?` }
-        ]);
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,7 +25,7 @@ export default function ChatbotWidget() {
       const res = await fetch(WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...leadForm, message: input, timestamp: new Date().toISOString() })
+        body: JSON.stringify({ message: input, timestamp: new Date().toISOString() })
       });
 
       if (res.ok) {
@@ -121,83 +89,26 @@ export default function ChatbotWidget() {
                 </div>
               </div>
             ))}
-
-            {!isLeadCaptured && (
-              <form onSubmit={handleLeadSubmit} className="bg-white p-6 rounded-3xl border border-brand-100 shadow-md space-y-3 animate-fade-in">
-                <p className="text-xs font-bold text-brand-500 uppercase tracking-widest mb-2">Formulario de Contacto</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <input 
-                    required 
-                    placeholder="Nombre" 
-                    className="w-full text-xs p-3 border border-brand-100 rounded-xl bg-brand-50 focus:outline-none focus:ring-1 focus:ring-brand-900"
-                    value={leadForm.firstName}
-                    onChange={e => setLeadForm({...leadForm, firstName: e.target.value})}
-                  />
-                  <input 
-                    required 
-                    placeholder="Apellido" 
-                    className="w-full text-xs p-3 border border-brand-100 rounded-xl bg-brand-50 focus:outline-none focus:ring-1 focus:ring-brand-900"
-                    value={leadForm.lastName}
-                    onChange={e => setLeadForm({...leadForm, lastName: e.target.value})}
-                  />
-                </div>
-                <input 
-                  required 
-                  type="email" 
-                  placeholder="Correo" 
-                  className="w-full text-xs p-3 border border-brand-100 rounded-xl bg-brand-50 focus:outline-none focus:ring-1 focus:ring-brand-900"
-                  value={leadForm.email}
-                  onChange={e => setLeadForm({...leadForm, email: e.target.value})}
-                />
-                <input 
-                  required 
-                  type="tel" 
-                  placeholder="Teléfono" 
-                  className="w-full text-xs p-3 border border-brand-100 rounded-xl bg-brand-50 focus:outline-none focus:ring-1 focus:ring-brand-900"
-                  value={leadForm.phone}
-                  onChange={e => setLeadForm({...leadForm, phone: e.target.value})}
-                />
-                <button 
-                  type="submit" 
-                  disabled={isLoading}
-                  className="w-full bg-brand-900 text-white py-3 rounded-xl text-xs font-bold hover:bg-brand-800 transition-all disabled:opacity-50"
-                >
-                  {isLoading ? 'Guardando...' : 'Comenzar Chat'}
-                </button>
-              </form>
-            )}
-
-            {isLoading && isLeadCaptured && (
-              <div className="flex justify-start">
-                <div className="bg-white border border-brand-100 rounded-3xl rounded-bl-sm px-5 py-3 shadow-sm flex space-x-1">
-                  <div className="w-2 h-2 bg-brand-300 rounded-full animate-bounce"></div>
-                  <div className="w-2 h-2 bg-brand-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                  <div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                </div>
-              </div>
-            )}
           </div>
 
-          {isLeadCaptured && (
-            <form onSubmit={sendMessage} className="p-4 bg-white border-t border-brand-100 flex gap-2">
-              <input 
-                type="text" 
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Escribe un mensaje..."
-                className="flex-1 px-5 py-3 border border-brand-100 rounded-full text-sm focus:outline-none focus:ring-1 focus:ring-brand-900 bg-brand-50"
-              />
-              <button 
-                type="submit" 
-                disabled={isLoading || !input.trim()}
-                className="bg-brand-900 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-brand-800 disabled:opacity-50 transition-all flex-shrink-0"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-                </svg>
-              </button>
-            </form>
-          )}
+          <form onSubmit={sendMessage} className="p-4 bg-white border-t border-brand-100 flex gap-2">
+            <input 
+              type="text" 
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Escribe un mensaje..."
+              className="flex-1 px-5 py-3 border border-brand-100 rounded-full text-sm focus:outline-none focus:ring-1 focus:ring-brand-900 bg-brand-50"
+            />
+            <button 
+              type="submit" 
+              disabled={isLoading || !input.trim()}
+              className="bg-brand-900 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-brand-800 disabled:opacity-50 transition-all flex-shrink-0"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+              </svg>
+            </button>
+          </form>
         </div>
       )}
     </>

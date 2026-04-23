@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import CardManager from "@/components/ui/CardManager";
 import LogoutButton from "@/components/ui/LogoutButton";
+import DeleteAccountButton from "@/components/ui/DeleteAccountButton";
 
 export default async function CustomerPortal() {
   const session = await getSession();
@@ -99,6 +100,7 @@ export default async function CustomerPortal() {
                   </div>
                 )}
               </div>
+              <DeleteAccountButton />
             </section>
 
             <section className="bg-white p-8 rounded-2xl shadow-sm border border-brand-100">

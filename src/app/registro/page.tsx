@@ -63,9 +63,7 @@ export default function RegisterPage() {
               </p>
             </div>
           </div>
-          <div className="relative z-10 text-[10px] font-black uppercase tracking-widest text-brand-300">
-            Est. 2024 • Premium Quality
-          </div>
+
         </div>
 
         {/* Form Panel */}

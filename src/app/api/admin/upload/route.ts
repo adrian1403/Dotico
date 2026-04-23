@@ -44,8 +44,8 @@ export async function POST(req: Request) {
       url: blob.url 
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error uploading file:', error);
-    return NextResponse.json({ error: 'Error uploading file' }, { status: 500 });
+    return NextResponse.json({ error: error.message || 'Error interno de Vercel al subir' }, { status: 500 });
   }
 }

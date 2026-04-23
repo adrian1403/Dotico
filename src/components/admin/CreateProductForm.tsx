@@ -44,11 +44,12 @@ export default function CreateProductForm({ categories = [] }: { categories?: st
         const data = await res.json();
         setFormData(prev => ({ ...prev, imageUrl: data.url }));
       } else {
-        alert('Error al subir imagen');
+        const errorData = await res.json().catch(() => ({}));
+        alert(`Error al subir imagen: ${errorData.error || res.statusText}`);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      alert('Error en la conexión');
+      alert(`Error en la conexión: ${err.message || 'Desconocido'}`);
     } finally {
       setUploading(false);
     }

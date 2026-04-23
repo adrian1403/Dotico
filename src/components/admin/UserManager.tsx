@@ -135,7 +135,7 @@ export default function UserManager() {
                       disabled={deletingId === c.id}
                       className={`text-red-400 hover:text-red-600 font-bold text-[10px] uppercase tracking-widest p-2 rounded-xl hover:bg-red-50 transition-all ${deletingId === c.id ? 'opacity-50 cursor-not-allowed italic' : ''}`}
                     >
-                      {deletingId === c.id ? 'Borrando...' : 'Dar de Baja'}
+                      {deletingId === c.id ? 'Borrando...' : 'Eliminar Cuenta'}
                     </button>
                   </td>
                 </tr>

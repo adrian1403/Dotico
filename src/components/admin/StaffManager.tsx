@@ -159,14 +159,12 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
                     >
                       Modificar
                     </button>
-                    {member.role !== 'ADMIN' && (
-                      <button 
-                        onClick={() => handleDelete(member.id)}
-                        className="text-red-400 hover:text-red-600 font-bold text-[9px] uppercase tracking-widest transition-colors"
-                      >
-                        Eliminar
-                      </button>
-                    )}
+                    <button 
+                      onClick={() => handleDelete(member.id)}
+                      className="text-red-400 hover:text-red-600 font-bold text-[9px] uppercase tracking-widest transition-colors"
+                    >
+                      Dar de Baja
+                    </button>
                   </td>
                 )}
               </tr>
@@ -246,7 +244,8 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
             </div>
 
             <div className="flex gap-4 mt-10">
-              <button type="button" onClick={() => setEditingMember(null)} className="flex-1 text-[10px] font-black uppercase tracking-widest text-brand-400">Cancelar</button>
+              <button type="button" onClick={() => setEditingMember(null)} className="flex-1 text-[10px] font-black uppercase tracking-widest text-brand-400 border border-brand-100 rounded-2xl hover:bg-brand-50">Cancelar</button>
+              <button type="button" onClick={() => { if(editingMember) handleDelete(editingMember.id); setEditingMember(null); }} className="flex-1 text-[10px] font-black uppercase tracking-widest text-red-500 border border-red-100 rounded-2xl hover:bg-red-50">Dar de Baja</button>
               <button type="submit" className="flex-1 bg-brand-900 text-white px-6 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl">Guardar</button>
             </div>
           </form>

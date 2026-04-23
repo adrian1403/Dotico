@@ -31,13 +31,13 @@ export default function RootLayout({
         <div className="w-full bg-[#00397c] overflow-hidden border-b border-white/20">
           <div className="flex justify-center flex-wrap gap-y-2 font-bold text-white uppercase tracking-widest text-[9px] md:text-[10px] py-3 text-center">
             <div className="flex items-center justify-center flex-wrap">
-              <Link href="/productos?oferta=true" className="px-4 md:px-8 hover:opacity-80 transition-opacity whitespace-nowrap">-25% en muebles</Link>
+              <Link href="/productos?oferta=true" className="px-4 md:px-8 hover:opacity-80 transition-opacity">-25% en muebles</Link>
               <span className="w-px h-3 md:h-4 bg-white/30 hidden sm:block"></span>
-              <Link href="/productos?envio=true" className="px-4 md:px-8 hover:opacity-80 transition-opacity whitespace-nowrap">Envío Internacional gratis</Link>
+              <Link href="/productos?envio=true" className="px-4 md:px-8 hover:opacity-80 transition-opacity hidden sm:block">Envío Internacional gratis</Link>
               <span className="w-px h-3 md:h-4 bg-white/30 hidden sm:block"></span>
-              <Link href="/productos?rapido=true" className="px-4 md:px-8 hover:opacity-80 transition-opacity whitespace-nowrap">Recibe desde 48 hrs</Link>
+              <Link href="/productos?rapido=true" className="px-4 md:px-8 hover:opacity-80 transition-opacity hidden sm:block">Recibe desde 48 hrs</Link>
               <span className="w-px h-3 md:h-4 bg-white/30 hidden sm:block"></span>
-              <Link href="/faq" className="px-4 md:px-8 mt-2 sm:mt-0 hover:opacity-80 transition-opacity whitespace-nowrap">Política de Satisfacción</Link>
+              <Link href="/faq" className="px-4 md:px-8 mt-2 sm:mt-0 hover:opacity-80 transition-opacity">Política de Satisfacción</Link>
             </div>
           </div>
         </div>
@@ -45,7 +45,7 @@ export default function RootLayout({
         <header className="w-full bg-[#00397c] sticky top-0 z-50 shadow-md">
           <div className="container mx-auto px-6 h-20 flex items-center justify-between">
             <Link href="/" className="hover:opacity-90 transition-opacity">
-              <Logo variant="light" size="lg" />
+              <Logo variant="light" size="md" />
             </Link>
 
             <nav className="hidden md:flex gap-10 text-[10px] font-black text-white/70 uppercase tracking-[0.3em]">
@@ -111,7 +111,7 @@ export default function RootLayout({
           {/* Blue Ribbon (Cintilla azul) */}
           <div className="bg-[#00397c]">
             <div className="container mx-auto px-6 py-4 text-center text-[10px] md:text-xs font-medium text-white/80 tracking-wide">
-              &copy; {new Date().getFullYear()} Dotico. Hecho con pasión por el diseño minimalista.
+              &copy; 2026 Dotico by MiddleSoftWare.
             </div>
           </div>
         </footer>

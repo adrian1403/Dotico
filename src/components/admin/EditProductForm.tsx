@@ -44,11 +44,12 @@ export default function EditProductForm({ product, categories = [] }: { product:
         const data = await res.json();
         setFormData(prev => ({ ...prev, imageUrl: data.url }));
       } else {
-        alert('Error al subir imagen');
+        const errorData = await res.json().catch(() => ({}));
+        alert(`Error al subir imagen: ${errorData.error || res.statusText}`);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      alert('Error en la conexión');
+      alert(`Error en la conexión: ${err.message || 'Desconocido'}`);
     } finally {
       setUploading(false);
     }
@@ -73,6 +74,26 @@ export default function EditProductForm({ product, categories = [] }: { product:
     } catch (err) {
       console.error(err);
       alert('Error en la petición');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!confirm('¿Estás seguro de que deseas eliminar este producto permanentemente?')) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/productos/${product.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        alert('Producto eliminado exitosamente');
+        router.push('/admin/dashboard');
+        router.refresh();
+      } else {
+        const error = await res.json();
+        alert('Error al eliminar: ' + (error.error || 'Error desconocido'));
+      }
+    } catch (err) {
+      alert('Error en la petición de borrado');
     } finally {
       setLoading(false);
     }
@@ -192,7 +213,10 @@ export default function EditProductForm({ product, categories = [] }: { product:
         )}
       </div>
 
-      <div className="flex justify-end pt-4">
+      <div className="flex justify-between pt-4">
+        <button type="button" disabled={loading} onClick={handleDelete} className="px-6 py-3 text-red-600 font-bold hover:text-red-800 transition-colors">
+          Eliminar Producto
+        </button>
         <button type="submit" disabled={loading} className="px-6 py-3 bg-brand-900 text-white font-medium rounded-full shadow hover:bg-brand-800 disabled:opacity-50 transition-all hover:-translate-y-0.5 active:translate-y-0">
           {loading ? 'Guardando...' : 'Guardar Cambios'}
         </button>

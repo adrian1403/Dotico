@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { z } from 'zod';
+import { del } from '@vercel/blob';
 
 const ProductSchema = z.object({
   name: z.string().min(2),
@@ -36,6 +37,14 @@ export async function PUT(
 
     const data = validation.data;
 
+    // Obtener producto existente para comparar la imagen y borrarla si cambió
+    const existingProduct = await prisma.product.findUnique({ where: { id } });
+    if (existingProduct?.imageUrl && existingProduct.imageUrl !== data.imageUrl) {
+      if (existingProduct.imageUrl.includes('vercel-storage.com')) {
+        await del(existingProduct.imageUrl).catch(e => console.error('Error eliminando blob viejo:', e));
+      }
+    }
+
     // @ts-ignore - Prisma Client Types might be out of sync
     const updatedProduct = await prisma.product.update({
       where: { id },
@@ -57,5 +66,35 @@ export async function PUT(
   } catch (error) {
     console.error('Error updating product:', error);
     return NextResponse.json({ error: 'Failed to update product' }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getSession();
+    if (!session || !['ADMIN', 'ALMACEN'].includes(session.role)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = await params;
+
+    // Obtener producto existente para borrar su imagen de Vercel Blob
+    const existingProduct = await prisma.product.findUnique({ where: { id } });
+    
+    if (existingProduct?.imageUrl && existingProduct.imageUrl.includes('vercel-storage.com')) {
+      await del(existingProduct.imageUrl).catch(e => console.error('Error eliminando blob en DELETE:', e));
+    }
+
+    await prisma.product.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ success: true, message: 'Producto eliminado permanentemente' });
+  } catch (error) {
+    console.error('Error deleting product:', error);
+    return NextResponse.json({ error: 'Failed to delete product' }, { status: 500 });
   }
 }
