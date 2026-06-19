@@ -73,11 +73,11 @@ export default function UserManager() {
     <>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
         <div>
-          <p className="text-[10px] font-black text-brand-400 uppercase tracking-widest mt-1">Cuentas registradas en la plataforma</p>
+          <p className="font-label text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">Cuentas registradas en la plataforma</p>
         </div>
-        <div className="bg-brand-50 px-4 py-2 rounded-2xl flex items-center gap-2">
-          <span className="w-2 h-2 bg-brand-900 rounded-full animate-pulse"></span>
-          <span className="text-[10px] font-black text-brand-900 uppercase tracking-widest">{filteredCustomers.length} Encontrados</span>
+        <div className="bg-surface-container px-4 py-2 rounded-2xl flex items-center gap-2 border border-outline-variant">
+          <span className="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+          <span className="font-label text-[10px] font-bold text-primary uppercase tracking-widest">{filteredCustomers.length} Encontrados</span>
         </div>
       </div>
 
@@ -90,24 +90,22 @@ export default function UserManager() {
             setSearchTerm(e.target.value);
             setCurrentPage(1);
           }}
-          className="w-full bg-brand-50 border border-brand-100 rounded-2xl p-4 text-[10px] font-black uppercase tracking-widest text-brand-900 focus:ring-4 focus:ring-brand-900/5 focus:outline-none transition-all placeholder:text-brand-300"
+          className="w-full bg-surface-container border border-outline-variant rounded-2xl p-4 font-label text-[10px] font-bold uppercase tracking-widest text-primary focus:ring-4 focus:ring-primary/5 focus:outline-none transition-all placeholder:text-on-surface-variant"
         />
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-300">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+        <div className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant">
+          <span className="material-symbols-outlined text-base">search</span>
         </div>
       </div>
 
       {loading ? (
         <div className="flex-1 flex items-center justify-center py-20">
-          <div className="w-8 h-8 border-4 border-brand-900 border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
         </div>
       ) : (
         <div className="overflow-x-auto flex-1">
           <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-brand-100 text-[10px] uppercase tracking-widest font-black text-brand-400">
+              <tr className="border-b border-outline-variant text-[10px] uppercase tracking-widest font-bold text-on-surface-variant">
                 <th className="pb-5">Cliente</th>
                 <th className="pb-5">Pedidos</th>
                 <th className="pb-5">Registro</th>
@@ -116,24 +114,24 @@ export default function UserManager() {
             </thead>
             <tbody className="text-sm">
               {paginatedCustomers.map((c) => (
-                <tr key={c.id} className="border-b border-brand-50 last:border-0 hover:bg-brand-50/50 transition-colors group">
+                <tr key={c.id} className="border-b border-surface last:border-0 hover:bg-surface transition-colors group">
                   <td className="py-5">
-                    <p className="font-bold text-brand-900">{c.name || 'Usuario Sin Nombre'}</p>
-                    <p className="text-[10px] text-brand-400 font-medium">{c.email}</p>
+                    <p className="font-bold text-primary">{c.name || 'Usuario Sin Nombre'}</p>
+                    <p className="text-[10px] text-on-surface-variant font-medium">{c.email}</p>
                   </td>
                   <td className="py-5">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-black ${c._count.orders > 0 ? 'bg-green-100 text-green-700' : 'bg-brand-50 text-brand-400'}`}>
+                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold ${c._count.orders > 0 ? 'bg-green-100 text-green-900 border border-green-300' : 'bg-surface-variant text-on-surface-variant border border-outline-variant'}`}>
                       {c._count.orders} {c._count.orders === 1 ? 'Pedido' : 'Pedidos'}
                     </span>
                   </td>
-                  <td className="py-5 text-brand-400 text-[10px] font-medium tracking-tight">
+                  <td className="py-5 text-on-surface-variant text-[10px] font-bold tracking-tight">
                     {new Date(c.createdAt).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
                   </td>
                   <td className="py-5 text-right">
                     <button 
                       onClick={() => handleDelete(c.id, c.name || c.email)}
                       disabled={deletingId === c.id}
-                      className={`text-red-400 hover:text-red-600 font-bold text-[10px] uppercase tracking-widest p-2 rounded-xl hover:bg-red-50 transition-all ${deletingId === c.id ? 'opacity-50 cursor-not-allowed italic' : ''}`}
+                      className={`text-red-600 hover:text-red-800 font-bold text-[10px] uppercase tracking-widest p-2 rounded-xl hover:bg-red-50 transition-all ${deletingId === c.id ? 'opacity-50 cursor-not-allowed italic' : ''}`}
                     >
                       {deletingId === c.id ? 'Borrando...' : 'Eliminar Cuenta'}
                     </button>
@@ -142,7 +140,7 @@ export default function UserManager() {
               ))}
               {paginatedCustomers.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-20 text-center text-brand-300 italic text-sm">No se encontraron clientes con esos criterios.</td>
+                  <td colSpan={4} className="py-20 text-center text-on-surface-variant italic text-sm">No se encontraron clientes con esos criterios.</td>
                 </tr>
               )}
             </tbody>
@@ -151,21 +149,21 @@ export default function UserManager() {
       )}
 
       {totalPages > 1 && (
-        <div className="mt-8 flex justify-between items-center bg-brand-50 p-4 rounded-2xl border border-brand-100">
+        <div className="mt-8 flex justify-between items-center bg-surface-container p-4 rounded-2xl border border-outline-variant">
           <button 
             disabled={currentPage === 1}
             onClick={() => setCurrentPage(prev => prev - 1)}
-            className="text-[10px] font-black text-brand-900 uppercase tracking-widest disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white px-4 py-2 rounded-xl transition-all border border-transparent hover:border-brand-100"
+            className="font-label text-[10px] font-bold text-primary uppercase tracking-widest disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface px-4 py-2 rounded-xl transition-all border border-transparent hover:border-outline-variant"
           >
             ← Anterior
           </button>
-          <p className="text-[10px] font-black text-brand-400 uppercase tracking-widest">
+          <p className="font-label text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
             Página {currentPage} de {totalPages}
           </p>
           <button 
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage(prev => prev + 1)}
-            className="text-[10px] font-black text-brand-900 uppercase tracking-widest disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white px-4 py-2 rounded-xl transition-all border border-transparent hover:border-brand-100"
+            className="font-label text-[10px] font-bold text-primary uppercase tracking-widest disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface px-4 py-2 rounded-xl transition-all border border-transparent hover:border-outline-variant"
           >
             Siguiente →
           </button>

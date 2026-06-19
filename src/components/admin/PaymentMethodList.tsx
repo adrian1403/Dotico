@@ -25,7 +25,7 @@ const PROVIDERS = [
     id: 'visa_mastercard', 
     name: 'Tarjetas', 
     icon: (
-      <svg className="w-8 h-8 text-brand-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg className="w-8 h-8 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <rect x="2" y="5" width="20" height="14" rx="2" />
         <line x1="2" y1="10" x2="22" y2="10" />
       </svg>
@@ -106,7 +106,7 @@ export default function PaymentMethodList() {
 
   if (loading) return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse">
-      {[1,2,3].map(i => <div key={i} className="h-40 bg-white rounded-3xl border border-brand-100" />)}
+      {[1,2,3].map(i => <div key={i} className="h-40 bg-white rounded-3xl border border-outline-variant" />)}
     </div>
   );
 
@@ -117,30 +117,29 @@ export default function PaymentMethodList() {
           const data = getMethod(p.id);
 
           return (
-            <div key={p.id} className="relative bg-brand-50/50 p-6 rounded-3xl border border-brand-100 flex flex-col justify-between hover:bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group overflow-hidden">
-              <div className="absolute top-0 right-0 w-20 h-20 bg-brand-900/5 rounded-full -mr-8 -mt-8 opacity-40 group-hover:scale-150 transition-all duration-700"></div>
+            <div key={p.id} className="relative bg-surface p-6 rounded-3xl border border-outline-variant flex flex-col justify-between hover:bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group overflow-hidden">
+              <div className="absolute top-0 right-0 w-20 h-20 bg-primary/5 rounded-full -mr-8 -mt-8 opacity-40 group-hover:scale-150 transition-all duration-700"></div>
               
               <div className="relative">
                 <div className="flex justify-between items-start mb-4">
-                  <div className="p-3 bg-white rounded-2xl group-hover:bg-brand-900 group-hover:text-white transition-colors duration-500 shadow-sm">
+                  <div className="p-3 bg-white rounded-2xl group-hover:bg-primary group-hover:text-white transition-colors duration-500 shadow-sm border border-outline-variant group-hover:border-primary">
                     {p.icon}
                   </div>
-                  <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest ${data.isActive ? 'bg-green-100 text-green-700' : 'bg-brand-100 text-brand-300'}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${data.isActive ? 'bg-green-500 animate-pulse' : 'bg-brand-200'}`}></span>
+                  <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[8px] font-bold uppercase tracking-widest ${data.isActive ? 'bg-green-100 text-green-900 border border-green-300' : 'bg-surface-variant text-on-surface-variant border border-outline-variant'}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${data.isActive ? 'bg-green-600 animate-pulse' : 'bg-outline-variant'}`}></span>
                     {data.isActive ? 'Activo' : 'Off'}
                   </div>
                 </div>
                 
-                <h3 className="font-black text-brand-900 text-lg tracking-tighter uppercase mb-1">{p.name}</h3>
-                <p className="text-[9px] font-bold text-brand-400 uppercase tracking-widest mb-6">Método seguro</p>
+                <h3 className="font-headline font-bold text-primary text-lg tracking-tight uppercase mb-1">{p.name}</h3>
+                <p className="font-label text-[9px] font-bold text-on-surface-variant uppercase tracking-widest mb-6">Método seguro</p>
               </div>
 
               <button 
                 onClick={() => setEditingProvider(p.id)} 
-                className="relative w-full bg-brand-900 text-white py-3.5 rounded-xl font-black text-[9px] uppercase tracking-[0.2em] shadow-lg shadow-brand-900/10 hover:shadow-brand-900/30 active:scale-95 transition-all overflow-hidden"
+                className="relative w-full bg-primary-container text-white py-3.5 rounded-xl font-label font-bold text-[9px] uppercase tracking-[0.2em] shadow-lg shadow-primary-container/20 hover:bg-primary active:scale-95 transition-all"
               >
-                <span className="relative z-10">Configurar</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 -translate-x-full group-hover:translate-x-full transition-all duration-1000"></div>
+                Configurar
               </button>
             </div>
           );
@@ -151,11 +150,11 @@ export default function PaymentMethodList() {
       {editingProvider && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div 
-            className="absolute inset-0 bg-brand-900/80 backdrop-blur-xl animate-in fade-in duration-500"
+            className="absolute inset-0 bg-primary/40 backdrop-blur-md animate-in fade-in duration-500"
             onClick={() => setEditingProvider(null)}
           ></div>
           
-          <div className="relative bg-white w-full max-w-lg rounded-[3.5rem] shadow-2xl border border-white/20 overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-8 duration-500">
+          <div className="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-outline-variant overflow-hidden animate-in zoom-in-95 duration-500">
             {PROVIDERS.find(p => p.id === editingProvider) && (() => {
               const p = PROVIDERS.find(prov => prov.id === editingProvider)!;
               const data = getMethod(p.id);
@@ -163,73 +162,71 @@ export default function PaymentMethodList() {
               return (
                 <div className="flex flex-col">
                   {/* Modal Header */}
-                  <div className="flex items-center justify-between p-10 border-b border-brand-50">
+                  <div className="flex items-center justify-between p-8 border-b border-outline-variant bg-surface">
                     <div className="flex items-center gap-5">
-                      <div className="p-4 bg-brand-50 rounded-[1.5rem] text-brand-900">
+                      <div className="p-4 bg-white border border-outline-variant rounded-2xl text-primary">
                         {p.icon}
                       </div>
                       <div>
-                        <h3 className="text-3xl font-black text-brand-900 uppercase tracking-tighter italic">{p.name}</h3>
-                        <p className="text-[10px] font-bold text-brand-400 uppercase tracking-widest mt-1">Configuración del Terminal</p>
+                        <h3 className="font-headline text-2xl font-bold text-primary uppercase tracking-tight">{p.name}</h3>
+                        <p className="font-label text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">Configuración del Terminal</p>
                       </div>
                     </div>
                     <button 
                       onClick={() => setEditingProvider(null)}
-                      className="w-12 h-12 flex items-center justify-center hover:bg-brand-50 rounded-full transition-all text-brand-300 hover:text-brand-900"
+                      className="w-10 h-10 flex items-center justify-center hover:bg-surface-container rounded-full transition-all text-on-surface-variant hover:text-primary"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
+                      <span className="material-symbols-outlined">close</span>
                     </button>
                   </div>
 
                   {/* Modal Body */}
-                  <form onSubmit={(e) => handleSave(p.id, p.name, e)} className="p-10 space-y-8">
-                    <div className="group relative flex items-center justify-between p-6 bg-brand-50/50 rounded-[2rem] border border-brand-50 hover:border-brand-100 transition-all">
+                  <form onSubmit={(e) => handleSave(p.id, p.name, e)} className="p-8 space-y-8 bg-white">
+                    <div className="group relative flex items-center justify-between p-6 bg-surface rounded-2xl border border-outline-variant hover:border-primary transition-all">
                       <div>
-                        <p className="text-xs font-black text-brand-900 uppercase tracking-widest">Habilitar canal</p>
-                        <p className="text-[10px] font-bold text-brand-400 uppercase tracking-widest mt-1">Activar pagos en tiempo real</p>
+                        <p className="font-label text-xs font-bold text-primary uppercase tracking-widest">Habilitar canal</p>
+                        <p className="font-label text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">Activar pagos en tiempo real</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer scale-110">
                         <input type="checkbox" name="isActive" defaultChecked={data.isActive} className="sr-only peer" />
-                        <div className="w-14 h-8 bg-brand-100 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-green-500 shadow-inner"></div>
+                        <div className="w-14 h-8 bg-surface-container peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-green-600 shadow-inner"></div>
                       </label>
                     </div>
 
                     <div className="space-y-6">
                       <div className="space-y-2">
-                        <label className="block text-[10px] font-black text-brand-400 uppercase tracking-widest ml-4">Clave Pública / API Key</label>
+                        <label className="block font-label text-[10px] font-bold text-on-surface-variant uppercase tracking-widest ml-4">Clave Pública / API Key</label>
                         <input 
                           type="text" 
                           name="publicKey" 
                           defaultValue={data.publicKey || ''} 
-                          className="w-full bg-brand-50/50 border border-brand-100 rounded-[1.5rem] p-5 text-sm font-bold text-brand-900 focus:ring-4 focus:ring-brand-900/5 focus:outline-none transition-all placeholder:text-brand-200" 
+                          className="w-full bg-surface-container border border-outline-variant rounded-xl p-5 font-label text-sm font-bold text-primary focus:ring-4 focus:ring-primary/5 focus:outline-none transition-all placeholder:text-outline-variant" 
                           placeholder="pk_test_..."
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="block text-[10px] font-black text-brand-400 uppercase tracking-widest ml-4">Clave Secreta de Producción</label>
+                        <label className="block font-label text-[10px] font-bold text-on-surface-variant uppercase tracking-widest ml-4">Clave Secreta de Producción</label>
                         <input 
                           type="password" 
                           name="secretKey" 
                           defaultValue={data.secretKey || ''} 
-                          className="w-full bg-brand-50/50 border border-brand-100 rounded-[1.5rem] p-5 text-sm font-bold text-brand-900 focus:ring-4 focus:ring-brand-900/5 focus:outline-none transition-all placeholder:text-brand-200" 
+                          className="w-full bg-surface-container border border-outline-variant rounded-xl p-5 font-label text-sm font-bold text-primary focus:ring-4 focus:ring-primary/5 focus:outline-none transition-all placeholder:text-outline-variant" 
                           placeholder="••••••••••••••••"
                         />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 pt-6">
+                    <div className="grid grid-cols-2 gap-4 pt-4">
                       <button 
                         type="button" 
                         onClick={() => setEditingProvider(null)}
-                        className="py-5 rounded-2xl font-black text-[10px] uppercase tracking-widest text-brand-400 hover:text-brand-900 bg-brand-50 transition-all border border-transparent hover:border-brand-100"
+                        className="py-4 rounded-xl font-label font-bold text-[10px] uppercase tracking-widest text-on-surface-variant hover:text-primary bg-surface transition-all border border-outline-variant"
                       >
                         Descartar
                       </button>
                       <button 
                         type="submit" 
-                        className="py-5 rounded-2xl font-black text-[10px] uppercase tracking-widest text-white bg-brand-900 hover:bg-brand-950 shadow-2xl shadow-brand-900/20 active:scale-95 transition-all"
+                        className="py-4 rounded-xl font-label font-bold text-[10px] uppercase tracking-widest text-white bg-primary-container hover:bg-primary shadow-lg shadow-primary-container/20 active:scale-95 transition-all"
                       >
                         Confirmar Cambios
                       </button>

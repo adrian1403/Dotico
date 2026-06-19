@@ -104,12 +104,12 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
     <>
       <div className="flex justify-between items-center mb-8">
         <div>
-          <p className="text-[10px] font-bold text-brand-400 uppercase tracking-widest">Control de accesos y jerarquías</p>
+          <p className="font-label text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Control de accesos y jerarquías</p>
         </div>
         {isAdmin && (
           <button 
             onClick={() => setIsAdding(true)}
-            className="bg-brand-900 text-white px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-brand-800 transition-all shadow-lg shadow-brand-900/10 active:scale-95"
+            className="bg-primary text-white px-6 py-3 rounded-2xl font-label text-[10px] font-bold uppercase tracking-widest hover:bg-primary-container transition-all shadow-lg shadow-primary/20 active:scale-95"
           >
             + Agregar Personal
           </button>
@@ -119,7 +119,7 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-brand-100 text-[10px] uppercase tracking-[0.2em] font-black text-brand-400">
+            <tr className="border-b border-outline-variant text-[10px] uppercase tracking-[0.2em] font-bold text-on-surface-variant">
               <th className="pb-5">Nombre</th>
               <th className="pb-5">Correo</th>
               <th className="pb-5">Rol</th>
@@ -129,22 +129,22 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
           </thead>
           <tbody className="text-sm">
             {staff.map((member) => (
-              <tr key={member.id} className="border-b border-brand-50 last:border-0 hover:bg-brand-50/50 transition-colors">
-                <td className="py-5 font-bold text-brand-900">{member.name}</td>
-                <td className="py-5 text-brand-400 text-[10px] uppercase font-bold tracking-tight">{member.email}</td>
+              <tr key={member.id} className="border-b border-surface last:border-0 hover:bg-surface transition-colors">
+                <td className="py-5 font-bold text-primary">{member.name}</td>
+                <td className="py-5 text-on-surface-variant text-[10px] uppercase font-bold tracking-tight">{member.email}</td>
                 <td className="py-5">
-                  <span className={`px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border ${
-                    member.role === 'ADMIN' ? 'bg-orange-100 text-orange-600 border-orange-200' : 
-                    member.role === 'LOGISTICS' ? 'bg-blue-100 text-blue-600 border-blue-200' :
-                    member.role === 'ALMACEN' ? 'bg-purple-100 text-purple-600 border-purple-200' :
-                    'bg-brand-100 text-brand-600 border-brand-200'
+                  <span className={`px-3 py-1 rounded-full text-[8px] font-bold uppercase tracking-widest border ${
+                    member.role === 'ADMIN' ? 'bg-orange-100 text-orange-900 border-orange-300' : 
+                    member.role === 'LOGISTICS' ? 'bg-blue-100 text-blue-900 border-blue-300' :
+                    member.role === 'ALMACEN' ? 'bg-purple-100 text-purple-900 border-purple-300' :
+                    'bg-surface-variant text-primary border-outline-variant'
                   }`}>
                     {member.role === 'LOGISTICS' ? 'Logística' : 
                      member.role === 'ALMACEN' ? 'Almacén' :
                      member.role === 'STAFF' ? 'Personal' : member.role}
                   </span>
                 </td>
-                <td className="py-5 text-brand-300 text-[10px] font-bold">
+                <td className="py-5 text-on-surface-variant text-[10px] font-bold">
                   {new Date(member.createdAt).toLocaleDateString()}
                 </td>
                 {isAdmin && (
@@ -155,13 +155,13 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
                         setEditRole(member.role);
                         setNewPass("");
                       }}
-                      className="text-brand-400 hover:text-brand-900 font-bold text-[9px] uppercase tracking-widest transition-colors"
+                      className="text-on-surface-variant hover:text-primary font-bold text-[9px] uppercase tracking-widest transition-colors"
                     >
                       Modificar
                     </button>
                     <button 
                       onClick={() => handleDelete(member.id)}
-                      className="text-red-400 hover:text-red-600 font-bold text-[9px] uppercase tracking-widest transition-colors"
+                      className="text-red-500 hover:text-red-700 font-bold text-[9px] uppercase tracking-widest transition-colors"
                     >
                       Dar de Baja
                     </button>
@@ -175,27 +175,27 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
 
       {/* Modal Agregar */}
       {isAdding && (
-        <div className="fixed inset-0 bg-brand-900/40 backdrop-blur-md z-50 flex items-center justify-center p-6">
-          <form onSubmit={handleAdd} className="bg-white p-10 rounded-[3rem] shadow-2xl w-full max-w-md border border-brand-100 animate-in fade-in zoom-in duration-300">
-            <h3 className="text-2xl font-black text-brand-900 uppercase tracking-tighter italic mb-8">Nuevo Personal</h3>
+        <div className="fixed inset-0 bg-primary/40 backdrop-blur-md z-50 flex items-center justify-center p-6">
+          <form onSubmit={handleAdd} className="bg-white p-10 rounded-3xl shadow-2xl w-full max-w-md border border-outline-variant animate-in fade-in zoom-in duration-300">
+            <h3 className="font-headline text-2xl font-bold text-primary uppercase tracking-tight mb-8">Nuevo Personal</h3>
             <div className="space-y-6">
               <input 
                 type="text" required placeholder="Nombre completo"
-                className="w-full bg-brand-50 rounded-2xl p-4 text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-brand-900 transition-all"
+                className="w-full bg-surface-container rounded-2xl p-4 font-label text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-primary transition-all"
                 value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
               />
               <input 
                 type="email" required placeholder="Email"
-                className="w-full bg-brand-50 rounded-2xl p-4 text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-brand-900 transition-all"
+                className="w-full bg-surface-container rounded-2xl p-4 font-label text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-primary transition-all"
                 value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})}
               />
               <input 
                 type="password" required placeholder="Contraseña inicial"
-                className="w-full bg-brand-50 rounded-2xl p-4 text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-brand-900 transition-all"
+                className="w-full bg-surface-container rounded-2xl p-4 font-label text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-primary transition-all"
                 value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})}
               />
               <select 
-                className="w-full bg-brand-50 rounded-2xl p-4 text-[10px] font-black uppercase tracking-widest outline-none border border-transparent focus:border-brand-900 transition-all appearance-none cursor-pointer"
+                className="w-full bg-surface-container rounded-2xl p-4 font-label text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-primary transition-all appearance-none cursor-pointer"
                 value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}
               >
                 <option value="STAFF">Personal (Solo Lectura)</option>
@@ -205,8 +205,8 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
               </select>
             </div>
             <div className="flex gap-4 mt-10">
-              <button type="button" onClick={() => setIsAdding(false)} className="flex-1 text-[10px] font-black uppercase tracking-widest text-brand-400">Cancelar</button>
-              <button type="submit" className="flex-2 bg-brand-900 text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-brand-900/20">Crear Acceso</button>
+              <button type="button" onClick={() => setIsAdding(false)} className="flex-1 font-label text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Cancelar</button>
+              <button type="submit" className="flex-2 bg-primary text-white px-8 py-4 rounded-2xl font-label text-[10px] font-bold uppercase tracking-widest shadow-xl shadow-primary/20">Crear Acceso</button>
             </div>
           </form>
         </div>
@@ -215,15 +215,15 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
       {/* Modal Cambio Contraseña y Rol */}
       {editingMember && (
         <div className="fixed inset-0 bg-brand-900/40 backdrop-blur-md z-50 flex items-center justify-center p-6 text-left">
-          <form onSubmit={handleUpdateMember} className="bg-white p-10 rounded-[3rem] shadow-2xl w-full max-w-sm border border-brand-100 animate-in fade-in zoom-in duration-300">
-            <h3 className="text-xl font-black text-brand-900 uppercase tracking-tighter italic mb-4">Gestión de Acceso</h3>
-            <p className="text-[10px] font-bold text-brand-400 uppercase tracking-widest mb-8">Modifica el rol o la llave de entrada</p>
+          <form onSubmit={handleUpdateMember} className="bg-white p-10 rounded-3xl shadow-2xl w-full max-w-sm border border-outline-variant animate-in fade-in zoom-in duration-300">
+            <h3 className="font-headline text-xl font-bold text-primary uppercase tracking-tight mb-4">Gestión de Acceso</h3>
+            <p className="font-label text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-8">Modifica el rol o la llave de entrada</p>
             
             <div className="space-y-6">
               <div>
-                <label className="text-[8px] font-black text-brand-400 uppercase tracking-widest ml-1 mb-2 block">Rol de Usuario</label>
+                <label className="font-label text-[8px] font-bold text-on-surface-variant uppercase tracking-widest ml-1 mb-2 block">Rol de Usuario</label>
                 <select 
-                  className="w-full bg-brand-50 rounded-2xl p-4 text-[10px] font-black uppercase tracking-widest outline-none border border-transparent focus:border-brand-900 transition-all appearance-none cursor-pointer"
+                  className="w-full bg-surface-container rounded-2xl p-4 font-label text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-primary transition-all appearance-none cursor-pointer"
                   value={editRole} onChange={e => setEditRole(e.target.value as any)}
                 >
                   <option value="STAFF">Personal (Solo Lectura)</option>
@@ -234,19 +234,19 @@ export default function StaffManager({ isAdmin }: StaffManagerProps) {
               </div>
 
               <div>
-                <label className="text-[8px] font-black text-brand-400 uppercase tracking-widest ml-1 mb-2 block">Nueva Contraseña (Opcional)</label>
+                <label className="font-label text-[8px] font-bold text-on-surface-variant uppercase tracking-widest ml-1 mb-2 block">Nueva Contraseña (Opcional)</label>
                 <input 
                   type="text" placeholder="Dejar vacío para no cambiar"
-                  className="w-full bg-brand-50 rounded-2xl p-4 text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-brand-900 transition-all"
+                  className="w-full bg-surface-container rounded-2xl p-4 font-label text-[10px] font-bold uppercase tracking-widest outline-none border border-transparent focus:border-primary transition-all"
                   value={newPass} onChange={e => setNewPass(e.target.value)}
                 />
               </div>
             </div>
 
             <div className="flex gap-4 mt-10">
-              <button type="button" onClick={() => setEditingMember(null)} className="flex-1 text-[10px] font-black uppercase tracking-widest text-brand-400 border border-brand-100 rounded-2xl hover:bg-brand-50">Cancelar</button>
-              <button type="button" onClick={() => { if(editingMember) handleDelete(editingMember.id); setEditingMember(null); }} className="flex-1 text-[10px] font-black uppercase tracking-widest text-red-500 border border-red-100 rounded-2xl hover:bg-red-50">Dar de Baja</button>
-              <button type="submit" className="flex-1 bg-brand-900 text-white px-6 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl">Guardar</button>
+              <button type="button" onClick={() => setEditingMember(null)} className="flex-1 font-label text-[10px] font-bold uppercase tracking-widest text-on-surface-variant border border-outline-variant rounded-2xl hover:bg-surface">Cancelar</button>
+              <button type="button" onClick={() => { if(editingMember) handleDelete(editingMember.id); setEditingMember(null); }} className="flex-1 font-label text-[10px] font-bold uppercase tracking-widest text-red-600 border border-red-200 rounded-2xl hover:bg-red-50">Dar de Baja</button>
+              <button type="submit" className="flex-1 bg-primary text-white px-6 py-4 rounded-2xl font-label text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-primary/20">Guardar</button>
             </div>
           </form>
         </div>

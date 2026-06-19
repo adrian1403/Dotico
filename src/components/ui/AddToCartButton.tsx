@@ -18,7 +18,7 @@ export default function AddToCartButton({ product }: AddToCartButtonProps) {
 
   const handleBuyNow = () => {
     addToCart(product);
-    setIsOpen(false); // Close sidebar if it opens
+    setIsOpen(false);
     router.push("/checkout");
   };
 
@@ -26,13 +26,13 @@ export default function AddToCartButton({ product }: AddToCartButtonProps) {
     <div className="space-y-4">
       <button 
         onClick={() => addToCart(product)}
-        className="w-full bg-brand-900 text-white py-5 rounded-full font-black uppercase tracking-[0.2em] text-sm hover:bg-brand-800 transition-all shadow-xl shadow-brand-900/10 hover:-translate-y-1 active:scale-95"
+        className="w-full bg-primary-container text-white py-5 font-label text-xs font-bold uppercase tracking-[0.2em] hover:bg-primary transition-all shadow-xl shadow-primary-container/20 active:scale-95"
       >
         Añadir al Carrito
       </button>
       <button 
         onClick={handleBuyNow}
-        className="w-full bg-white text-brand-900 py-5 rounded-full font-black uppercase tracking-[0.2em] text-sm border-2 border-brand-200 hover:bg-brand-50 transition-all active:scale-95 shadow-md"
+        className="w-full bg-white text-primary py-5 font-label text-xs font-bold uppercase tracking-[0.2em] border border-primary-container hover:bg-surface transition-all active:scale-95"
       >
         Comprar Ahora
       </button>

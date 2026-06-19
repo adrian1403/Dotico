@@ -23,7 +23,7 @@ function SuccessContent() {
 
       <div className="bg-white border border-brand-100 rounded-[2rem] p-8 md:p-10 shadow-sm max-w-sm w-full mb-12">
         <p className="text-[10px] font-black uppercase tracking-widest text-brand-400 mb-2">Número de Orden</p>
-        <p className="text-2xl font-black text-brand-900 italic tracking-tight uppercase">#{orderId?.slice(-8) || "GUEST-ORDER"}</p>
+        <p className="text-2xl font-black text-brand-900 italic tracking-tight uppercase">#{orderId?.slice(-7).toUpperCase() || "GUEST-ORDER"}</p>
         <div className="mt-6 pt-6 border-t border-brand-50">
           <p className="text-xs text-brand-500">Estado: <span className="font-bold text-green-600 uppercase tracking-wider">Pagado</span></p>
         </div>

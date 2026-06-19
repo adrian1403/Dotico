@@ -24,6 +24,24 @@ export async function POST(req: Request) {
         freeShipping: !!data.freeShipping,
         fastShipping: !!data.fastShipping,
         isHotSale: !!data.isHotSale,
+        
+        // New customizable fields
+        originalPrice: data.originalPrice ? parseFloat(data.originalPrice) : null,
+        discountPercentage: data.discountPercentage ? parseInt(data.discountPercentage, 10) : null,
+        images: data.images ? JSON.stringify(data.images) : null,
+        specIndividual: data.specIndividual || null,
+        specMatrimonial: data.specMatrimonial || null,
+        specQueen: data.specQueen || null,
+        specKing: data.specKing || null,
+        specPeso: data.specPeso || null,
+        materialEspumas: data.materialEspumas || null,
+        materialTextil: data.materialTextil || null,
+        materialSoporte: data.materialSoporte || null,
+        envioPremium: data.envioPremium || null,
+        garantiaNoches: data.garantiaNoches || null,
+        garantiaAnos: data.garantiaAnos || null,
+        confortDescription: data.confortDescription || null,
+        specTable: data.specTable || null,
       },
     });
 

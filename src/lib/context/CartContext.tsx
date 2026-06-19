@@ -8,6 +8,7 @@ interface CartItem {
   price: number;
   quantity: number;
   imageUrl: string | null;
+  isHotSale?: boolean;
 }
 
 interface CartContextType {
@@ -33,7 +34,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const savedCart = localStorage.getItem("dotico-cart");
     if (savedCart) {
       try {
-        setCart(JSON.parse(savedCart));
+        const parsed = JSON.parse(savedCart);
+        setTimeout(() => {
+          setCart(parsed);
+        }, 0);
       } catch (e) {
         console.error("Error parsing cart", e);
       }

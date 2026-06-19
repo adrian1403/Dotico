@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/ui/Logo";
@@ -14,6 +14,7 @@ export default function RegisterPage() {
   const [country, setCountry] = useState("");
   const [state, setState] = useState("");
   const [error, setError] = useState("");
+  const firstErrorRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -21,6 +22,16 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
+
+    // Validación accesible en frontend
+    if (!name || !email || !password || !phone || !address || !country || !state) {
+      setError("Por favor, completa todos los campos obligatorios.");
+      setTimeout(() => {
+        if (!name && firstErrorRef.current) firstErrorRef.current.focus();
+      }, 100);
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await fetch("/api/auth/register", {
@@ -75,7 +86,7 @@ export default function RegisterPage() {
 
           <form onSubmit={handleRegister} className="space-y-8">
             {error && (
-              <div className="bg-red-50 text-red-500 text-[10px] font-black uppercase tracking-widest p-4 rounded-2xl border border-red-100 animate-pulse">
+              <div className="bg-red-50 text-red-500 text-[10px] font-black uppercase tracking-widest p-4 rounded-2xl border border-red-100 animate-pulse" role="alert" aria-live="assertive">
                 {error}
               </div>
             )}
@@ -88,6 +99,9 @@ export default function RegisterPage() {
                   type="text" required placeholder="Nombre Completo"
                   className="w-full bg-brand-50 border border-brand-100 rounded-2xl p-4 text-sm font-bold focus:ring-4 focus:ring-brand-900/5 focus:outline-none transition-all"
                   value={name} onChange={(e) => setName(e.target.value)}
+                  ref={firstErrorRef}
+                  aria-required="true"
+                  aria-invalid={!!(error && !name)}
                 />
                 <input
                   type="email" required placeholder="Correo Electrónico"

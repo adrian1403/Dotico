@@ -51,9 +51,10 @@ export default function LoginPage() {
           <div className="rounded-md shadow-sm space-y-4">
             <div>
               <label className="sr-only">Correo Electrónico</label>
-              <input
+                <input
                 type="email"
                 required
+                autoComplete="email"
                 className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-brand-200 placeholder-brand-400 text-brand-900 focus:outline-none focus:ring-brand-500 focus:border-brand-500 focus:z-10 sm:text-sm transition-all"
                 placeholder="Correo Electrónico"
                 value={email}
@@ -62,9 +63,10 @@ export default function LoginPage() {
             </div>
             <div>
               <label className="sr-only">Contraseña</label>
-              <input
+                <input
                 type="password"
                 required
+                autoComplete="current-password"
                 className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-brand-200 placeholder-brand-400 text-brand-900 focus:outline-none focus:ring-brand-500 focus:border-brand-500 focus:z-10 sm:text-sm transition-all"
                 placeholder="Contraseña"
                 value={password}

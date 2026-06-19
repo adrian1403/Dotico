@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 interface FilterSidebarProps {
   categories: string[];
@@ -44,14 +44,14 @@ export default function FilterSidebar({ categories }: FilterSidebarProps) {
   };
 
   return (
-    <div className="space-y-6 bg-brand-50/50 p-6 md:p-7 rounded-[1.5rem] border border-brand-100">
+    <div className="space-y-10 bg-white p-8 border border-outline-variant/30 rounded-2xl premium-shadow">
       {/* Sort By */}
       <div>
-        <h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-brand-900/40 mb-4 italic">Ordenar Por</h3>
+        <h3 className="font-label text-xs font-bold uppercase tracking-[0.2em] text-primary mb-4">Ordenar Por</h3>
         <select 
           value={searchParams.get("sort") || "newest"}
           onChange={(e) => updateFilters({ sort: e.target.value })}
-          className="w-full bg-white border border-brand-100 rounded-xl px-3 py-2 text-sm font-bold text-brand-900 focus:ring-brand-900 focus:border-brand-900 outline-none"
+          className="w-full bg-surface border border-outline-variant px-4 py-3 text-sm font-medium text-on-surface rounded-xl focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none appearance-none cursor-pointer"
         >
           <option value="newest">Más Recientes</option>
           <option value="price_asc">Precio: Bajo a Alto</option>
@@ -61,26 +61,26 @@ export default function FilterSidebar({ categories }: FilterSidebarProps) {
 
       {/* Categories */}
       <div>
-        <h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-brand-900/40 mb-4 italic">Categorías</h3>
-        <div className="space-y-2">
+        <h3 className="font-label text-xs font-bold uppercase tracking-[0.2em] text-primary mb-4">Categorías</h3>
+        <div className="flex flex-col gap-3">
           <button
             onClick={() => updateFilters({ categoria: null })}
-            className={`w-full text-left px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+            className={`text-left text-sm font-medium transition-all hover:text-primary cursor-pointer ${
               !searchParams.get("categoria") || searchParams.get("categoria") === "Todos"
-                ? "bg-brand-900 text-white shadow-lg"
-                : "text-brand-900/60 hover:bg-brand-100"
+                ? "text-primary font-bold underline underline-offset-8"
+                : "text-on-surface-variant"
             }`}
           >
-            Todos
+            Todos los Productos
           </button>
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => handleCategoryChange(cat)}
-              className={`w-full text-left px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+              className={`text-left text-sm font-medium transition-all hover:text-primary cursor-pointer ${
                 searchParams.get("categoria") === cat
-                  ? "bg-brand-900 text-white shadow-lg"
-                  : "text-brand-900/60 hover:bg-brand-100"
+                  ? "text-primary font-bold underline underline-offset-8"
+                  : "text-on-surface-variant"
               }`}
             >
               {cat}
@@ -91,22 +91,25 @@ export default function FilterSidebar({ categories }: FilterSidebarProps) {
 
       {/* Special Filters */}
       <div>
-        <h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-brand-900/40 mb-4 italic">Filtros Rápidos</h3>
-        <div className="space-y-3">
+        <h3 className="font-label text-xs font-bold uppercase tracking-[0.2em] text-primary mb-4">Filtros Rápidos</h3>
+        <div className="space-y-4">
           {[
-            { id: "oferta", label: "HOT SALE", icon: "🔥" },
-            { id: "envio", label: "Envío Gratis", icon: "📦" },
-            { id: "rapido", label: "Entrega 48h", icon: "⚡" },
+            { id: "oferta", label: "HOT SALE", icon: "bolt" },
+            { id: "envio", label: "Envío Gratis", icon: "local_shipping" },
+            { id: "rapido", label: "Entrega 48h", icon: "schedule" },
           ].map((filter) => (
-            <label key={filter.id} className="flex items-center gap-2 cursor-pointer group">
-              <input 
-                type="checkbox" 
-                checked={searchParams.get(filter.id) === "true"}
-                onChange={(e) => updateFilters({ [filter.id]: e.target.checked ? "true" : null })}
-                className="w-4 h-4 rounded border-brand-200 text-brand-900 focus:ring-brand-900"
-              />
-              <span className="text-[13px] font-bold text-brand-800 group-hover:text-brand-900 transition-colors uppercase tracking-tight">
-                {filter.icon} {filter.label}
+            <label key={filter.id} className="flex items-center gap-3 cursor-pointer group">
+              <div className="relative flex items-center justify-center">
+                <input 
+                  type="checkbox" 
+                  checked={searchParams.get(filter.id) === "true"}
+                  onChange={(e) => updateFilters({ [filter.id]: e.target.checked ? "true" : null })}
+                  className="w-5 h-5 border-outline-variant text-primary focus:ring-primary rounded cursor-pointer"
+                />
+              </div>
+              <span className="text-xs font-semibold text-on-surface-variant group-hover:text-primary transition-colors uppercase tracking-widest flex items-center gap-2">
+                <span className="material-symbols-outlined text-sm">{filter.icon}</span>
+                {filter.label}
               </span>
             </label>
           ))}
@@ -115,35 +118,35 @@ export default function FilterSidebar({ categories }: FilterSidebarProps) {
 
       {/* Price Range */}
       <div>
-        <h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-brand-900/40 mb-4 italic">Filtrar Precio</h3>
-        <form onSubmit={handlePriceSubmit} className="space-y-3">
-          <div className="flex items-center gap-2">
+        <h3 className="font-label text-xs font-bold uppercase tracking-[0.2em] text-primary mb-4">Rango de Precio</h3>
+        <form onSubmit={handlePriceSubmit} className="space-y-4">
+          <div className="flex items-center gap-3">
             <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-400 font-bold">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-outline">$</span>
               <input 
                 type="number" 
                 placeholder="Mín"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
-                className="w-full bg-white border border-brand-100 rounded-xl pl-8 pr-3 py-2 text-sm font-bold outline-none focus:border-brand-900"
+                className="w-full bg-surface border border-outline-variant pl-7 pr-3 py-3 text-xs font-medium rounded-xl outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
               />
             </div>
             <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-400 font-bold">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-outline">$</span>
               <input 
                 type="number" 
                 placeholder="Máx"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-full bg-white border border-brand-100 rounded-xl pl-8 pr-3 py-2 text-sm font-bold outline-none focus:border-brand-900"
+                className="w-full bg-surface border border-outline-variant pl-7 pr-3 py-3 text-xs font-medium rounded-xl outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
               />
             </div>
           </div>
           <button 
             type="submit"
-            className="w-full bg-brand-900 text-white py-2.5 rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-brand-800 transition-colors shadow-lg shadow-brand-900/10"
+            className="w-full bg-primary text-on-primary py-3 rounded-xl font-label text-xs font-semibold hover:bg-primary-container transition-all active:scale-[0.98] cursor-pointer"
           >
-            Aplicar Precio
+            Aplicar Filtro
           </button>
         </form>
       </div>
@@ -151,9 +154,9 @@ export default function FilterSidebar({ categories }: FilterSidebarProps) {
       {/* Clear All */}
       <button 
         onClick={clearFilters}
-        className="w-full border border-brand-200 text-brand-400 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-white hover:text-brand-900 hover:border-brand-900 transition-all"
+        className="w-full border border-outline-variant text-on-surface-variant py-3 rounded-xl font-label text-xs font-semibold hover:bg-surface-variant hover:text-primary transition-all active:scale-[0.98] cursor-pointer"
       >
-        Limpiar Filtros
+        Limpiar Todo
       </button>
     </div>
   );

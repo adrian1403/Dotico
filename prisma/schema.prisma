@@ -8,9 +8,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("POSTGRES_PRISMA_URL")
-  directUrl = env("POSTGRES_URL_NON_POOLING")
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -43,6 +42,28 @@ model Product {
   freeShipping Boolean @default(false)
   fastShipping Boolean @default(false)
   isHotSale   Boolean  @default(false)
+  
+  // New customizable fields
+  originalPrice       Float?
+  discountPercentage  Int?
+  images              String?   // JSON array of image URLs
+  
+  specIndividual      String?
+  specMatrimonial     String?
+  specQueen           String?
+  specKing            String?
+  specPeso            String?
+  
+  materialEspumas     String?
+  materialTextil      String?
+  materialSoporte     String?
+  
+  envioPremium        String?
+  garantiaNoches      String?
+  garantiaAnos        String?
+  confortDescription  String?
+  specTable           String?   // JSON array of custom table rows: [{ key: string, value: string }]
+
   orders      OrderItem[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -114,6 +135,14 @@ model SliderImage {
   id        String   @id @default(cuid())
   url       String
   order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StoreSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

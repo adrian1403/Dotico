@@ -15,6 +15,24 @@ const ProductSchema = z.object({
   freeShipping: z.boolean().optional().default(false),
   fastShipping: z.boolean().optional().default(false),
   isHotSale: z.boolean().optional().default(false),
+  
+  // New customizable fields
+  originalPrice: z.coerce.number().nullable().optional(),
+  discountPercentage: z.coerce.number().int().nullable().optional(),
+  images: z.array(z.string()).optional(),
+  specIndividual: z.string().nullable().optional(),
+  specMatrimonial: z.string().nullable().optional(),
+  specQueen: z.string().nullable().optional(),
+  specKing: z.string().nullable().optional(),
+  specPeso: z.string().nullable().optional(),
+  materialEspumas: z.string().nullable().optional(),
+  materialTextil: z.string().nullable().optional(),
+  materialSoporte: z.string().nullable().optional(),
+  envioPremium: z.string().nullable().optional(),
+  garantiaNoches: z.string().nullable().optional(),
+  garantiaAnos: z.string().nullable().optional(),
+  confortDescription: z.string().nullable().optional(),
+  specTable: z.string().nullable().optional(),
 });
 
 export async function PUT(
@@ -59,6 +77,24 @@ export async function PUT(
         freeShipping: data.freeShipping,
         fastShipping: data.fastShipping,
         isHotSale: data.isHotSale,
+        
+        // New customizable fields
+        originalPrice: data.originalPrice,
+        discountPercentage: data.discountPercentage,
+        images: data.images ? JSON.stringify(data.images) : null,
+        specIndividual: data.specIndividual,
+        specMatrimonial: data.specMatrimonial,
+        specQueen: data.specQueen,
+        specKing: data.specKing,
+        specPeso: data.specPeso,
+        materialEspumas: data.materialEspumas,
+        materialTextil: data.materialTextil,
+        materialSoporte: data.materialSoporte,
+        envioPremium: data.envioPremium,
+        garantiaNoches: data.garantiaNoches,
+        garantiaAnos: data.garantiaAnos,
+        confortDescription: data.confortDescription,
+        specTable: data.specTable,
       },
     });
 

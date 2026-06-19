@@ -49,44 +49,44 @@ export default function ExportSection({ salesData, metricsData, isAdmin }: Expor
   if (!isAdmin) return null;
 
   return (
-    <div className="flex flex-wrap gap-4 items-center mb-0 bg-white p-4 rounded-3xl border border-brand-100 shadow-sm relative overflow-hidden group">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-brand-50 rounded-full -mr-16 -mt-16 blur-3xl opacity-50 group-hover:scale-150 transition-all duration-1000"></div>
+    <div className="flex flex-wrap gap-4 items-center mb-0 bg-white p-6 rounded-3xl border border-outline-variant shadow-sm relative overflow-hidden group">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16 blur-3xl opacity-50 group-hover:scale-150 transition-all duration-1000"></div>
       
-      <div className="flex items-center gap-2 mr-4 relative">
-        <div className="p-2 bg-brand-900 border border-brand-800 rounded-xl text-white">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
+      <div className="flex items-center gap-3 mr-4 relative">
+        <div className="p-3 bg-primary border border-primary rounded-xl text-white shadow-lg shadow-primary/20">
+          <span className="material-symbols-outlined text-base">download</span>
         </div>
         <div>
-           <p className="text-[10px] font-black text-brand-900 uppercase tracking-tighter italic">Exportar Reportes</p>
-           <p className="text-[8px] font-bold text-brand-400 uppercase tracking-widest">Descargar datos operativos</p>
+           <p className="font-headline text-[10px] font-bold text-primary uppercase tracking-tight">Exportar Reportes</p>
+           <p className="font-label text-[8px] font-bold text-on-surface-variant uppercase tracking-widest">Descargar datos operativos</p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 relative">
+      <div className="flex flex-wrap gap-3 relative">
           <button 
             onClick={() => handleExportSales('excel')}
-            className="px-4 py-2.5 bg-brand-50 text-brand-900 rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-green-500 hover:text-white transition-all shadow-sm border border-brand-100 hover:border-green-600 active:scale-95"
+            className="px-6 py-3 bg-surface text-primary rounded-xl font-label text-[9px] font-bold uppercase tracking-widest hover:bg-green-600 hover:text-white transition-all shadow-sm border border-outline-variant hover:border-green-700 active:scale-95"
           >
             Ventas (XLSX)
           </button>
           <button 
             onClick={() => handleExportSales('pdf')}
-            className="px-4 py-2.5 bg-brand-50 text-brand-900 rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all shadow-sm border border-brand-100 hover:border-red-600 active:scale-95"
+            className="px-6 py-3 bg-surface text-primary rounded-xl font-label text-[9px] font-bold uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all shadow-sm border border-outline-variant hover:border-red-700 active:scale-95"
           >
             Ventas (PDF)
           </button>
-          <div className="w-px h-8 bg-brand-50 mx-1 self-center"></div>
+          
+          <div className="w-px h-8 bg-outline-variant mx-1 self-center"></div>
+          
           <button 
             onClick={() => handleExportMetrics('excel')}
-            className="px-4 py-2.5 bg-brand-900 text-white rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-brand-950 transition-all shadow-lg shadow-brand-900/10 active:scale-95 border border-brand-900"
+            className="px-6 py-3 bg-surface text-primary rounded-xl font-label text-[9px] font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-sm border border-outline-variant hover:border-primary active:scale-95"
           >
-            Métricas de Rendimiento (XLSX)
+            Rendimiento (XLSX)
           </button>
           <button 
             onClick={() => handleExportMetrics('pdf')}
-            className="px-4 py-2.5 bg-brand-50 text-brand-900 rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-brand-900 hover:text-white transition-all shadow-sm border border-brand-100 hover:border-brand-900 active:scale-95"
+            className="px-6 py-3 bg-surface text-primary rounded-xl font-label text-[9px] font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-sm border border-outline-variant hover:border-primary active:scale-95"
           >
             Métricas (PDF)
           </button>

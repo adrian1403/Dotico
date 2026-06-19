@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useRef } from "react";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -18,10 +17,20 @@ export default function ContactPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const firstErrorRef = useRef<HTMLInputElement | null>(null);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("loading");
     setErrorMessage("");
+
+    if (!formData.name || !formData.phone || !formData.email || !formData.message) {
+      setStatus("error");
+      setErrorMessage("Por favor, completa todos los campos obligatorios.");
+      setTimeout(() => {
+        if (!formData.name && firstErrorRef.current) firstErrorRef.current.focus();
+      }, 100);
+      return;
+    }
 
     try {
       const res = await fetch("/api/contacto", {
@@ -46,60 +55,63 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F5F8FC] py-20 px-4">
-      <div className="max-w-2xl w-full">
-        <div className="text-center mb-10">
-          <h1 className="text-4xl md:text-5xl font-black mb-4 tracking-tighter" style={{ color: '#00397c' }}>
+    <div className="min-h-screen bg-surface py-24 px-6">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-center mb-16">
+          <span className="font-label text-[10px] uppercase tracking-[0.4em] text-primary-container font-bold block mb-4">Estamos aquí para ayudarte</span>
+          <h1 className="font-headline text-4xl md:text-6xl text-primary mb-6 tracking-tight">
             Contáctanos
           </h1>
-          <p className="text-gray-500 text-sm md:text-base font-medium">
-            Cuéntanos sobre tu proyecto o interés en nuestros productos y descubre cómo podemos ayudarte
+          <p className="font-body text-on-surface-variant max-w-xl mx-auto leading-relaxed">
+            Cuéntanos sobre tu interés en nuestros productos y descubre cómo podemos ayudarte a crear el espacio de tus sueños.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-[#FAFAFA] p-8 md:p-12 rounded-[2rem] shadow-sm border border-gray-100 flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="bg-white p-8 md:p-16 border border-outline-variant flex flex-col gap-8 shadow-xl shadow-primary-container/5">
           {status === 'success' && (
-            <div className="bg-green-50 text-green-600 text-sm font-bold p-4 rounded-xl border border-green-200 text-center">
-              ¡Tu mensaje ha sido enviado correctamente! Nos pondremos en contacto contigo pronto.
+            <div className="bg-primary/5 text-primary text-xs font-bold p-5 border border-primary/20 text-center uppercase tracking-widest">
+              ¡Tu mensaje ha sido enviado! Nos pondremos en contacto pronto.
             </div>
           )}
-          
-          {status === 'error' && (
-            <div className="bg-red-50 text-red-500 text-sm font-bold p-4 rounded-xl border border-red-200 text-center">
+          {status === 'error' && errorMessage && (
+            <div className="bg-error/5 text-error text-xs font-bold p-5 border border-error/20 text-center uppercase tracking-widest">
               {errorMessage}
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="name" className="text-xs font-bold text-gray-700 ml-1">Nombre *</label>
-            <input
-              required
-              id="name"
-              name="name"
-              type="text"
-              placeholder="Tu nombre completo"
-              value={formData.name}
-              onChange={handleChange}
-              className="w-full bg-white border border-[#00397c] rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#00397c]/20 focus:outline-none transition-all"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="name" className="font-label text-[10px] font-bold text-primary uppercase tracking-widest">Nombre Completo *</label>
+              <input
+                required
+                id="name"
+                name="name"
+                type="text"
+                placeholder="Ej. Adrian Ulloa"
+                value={formData.name}
+                onChange={handleChange}
+                className="w-full bg-surface border border-outline-variant p-4 text-sm font-medium focus:border-primary outline-none transition-all"
+                ref={firstErrorRef}
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label htmlFor="phone" className="font-label text-[10px] font-bold text-primary uppercase tracking-widest">Teléfono *</label>
+              <input
+                required
+                id="phone"
+                name="phone"
+                type="tel"
+                placeholder="+52 123 456 7890"
+                value={formData.phone}
+                onChange={handleChange}
+                className="w-full bg-surface border border-outline-variant p-4 text-sm font-medium focus:border-primary outline-none transition-all"
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="phone" className="text-xs font-bold text-gray-700 ml-1">Teléfono *</label>
-            <input
-              required
-              id="phone"
-              name="phone"
-              type="tel"
-              placeholder="+52 123 456 7890"
-              value={formData.phone}
-              onChange={handleChange}
-              className="w-full bg-[#fcfcfc] border border-gray-200 rounded-xl p-3 text-sm focus:border-[#00397c] focus:ring-2 focus:ring-[#00397c]/20 focus:outline-none transition-all"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="email" className="text-xs font-bold text-gray-700 ml-1">Correo Electrónico *</label>
+            <label htmlFor="email" className="font-label text-[10px] font-bold text-primary uppercase tracking-widest">Correo Electrónico *</label>
             <input
               required
               id="email"
@@ -108,32 +120,30 @@ export default function ContactPage() {
               placeholder="tu@email.com"
               value={formData.email}
               onChange={handleChange}
-              className="w-full bg-[#fcfcfc] border border-gray-200 rounded-xl p-3 text-sm focus:border-[#00397c] focus:ring-2 focus:ring-[#00397c]/20 focus:outline-none transition-all"
+              className="w-full bg-surface border border-outline-variant p-4 text-sm font-medium focus:border-primary outline-none transition-all"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="message" className="text-xs font-bold text-gray-700 ml-1">Mensaje</label>
+            <label htmlFor="message" className="font-label text-[10px] font-bold text-primary uppercase tracking-widest">Mensaje *</label>
             <textarea
               required
               id="message"
               name="message"
-              rows={4}
-              placeholder="Cuéntanos más sobre tu proyecto..."
+              rows={5}
+              placeholder="¿En qué podemos ayudarte?"
               value={formData.message}
               onChange={handleChange}
-              className="w-full bg-[#fcfcfc] border border-gray-200 rounded-xl p-3 text-sm focus:border-[#00397c] focus:ring-2 focus:ring-[#00397c]/20 focus:outline-none transition-all resize-none"
+              className="w-full bg-surface border border-outline-variant p-4 text-sm font-medium focus:border-primary outline-none transition-all resize-none"
             ></textarea>
           </div>
 
           <button
             type="submit"
             disabled={status === "loading"}
-            className="mt-4 w-full bg-[#f4f6fa] text-[#4a5568] hover:bg-gray-200 transition-colors py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2"
+            className="w-full bg-primary-container text-white py-5 font-label text-xs font-bold uppercase tracking-widest hover:bg-primary transition-all shadow-lg shadow-primary-container/20 active:scale-95 disabled:opacity-50"
           >
-            {status === "loading" ? (
-              <div className="w-5 h-5 border-2 border-[#4a5568]/30 border-t-[#4a5568] rounded-full animate-spin"></div>
-            ) : "Enviar Mensaje"}
+            {status === "loading" ? "Enviando..." : "Enviar Mensaje"}
           </button>
         </form>
       </div>

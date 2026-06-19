@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { z } from 'zod';
@@ -16,6 +17,10 @@ const CheckoutSchema = z.object({
     zip: z.string(),
   }),
   paymentMethod: z.string(),
+  paymentDetails: z.object({
+    lastFour: z.string().length(4),
+    cardName: z.string().min(3),
+  }).nullable().optional(),
   items: z.array(z.object({
     id: z.string(),
     quantity: z.number().int().positive(),
@@ -61,30 +66,57 @@ export async function POST(req: Request) {
       }
     }
 
-    // 2. Create the Order with Snapshot Information
-    const order = await prisma.order.create({
-      data: {
-        total,
-        userId: userId!,
-        status: 'PAID', // Simulating successful payment
-        
-        // Save professional shipping & customer snapshots
-        customerName: customer.name,
-        customerEmail: customer.email,
-        customerPhone: customer.phone,
-        shippingAddress: shipping.address,
-        shippingCity: shipping.city,
-        shippingState: shipping.state,
-        shippingZip: shipping.zip,
+    // 2. Create the Order and deduct stock within a transaction
+    const order = await prisma.$transaction(async (tx) => {
+      // Deduct stock for each item
+      for (const item of items) {
+        const baseId = item.id.split('-')[0];
+        const product = await tx.product.findUnique({
+          where: { id: baseId },
+        });
 
-        items: {
-          create: items.map((item: any) => ({
-            productId: item.id,
-            quantity: item.quantity,
-            price: item.price,
-          })),
+        if (!product) {
+          throw new Error(`Producto no encontrado: ${item.id}`);
+        }
+
+        if (product.stock < item.quantity) {
+          throw new Error(`Stock insuficiente para el producto: ${product.name}`);
+        }
+
+        await tx.product.update({
+          where: { id: baseId },
+          data: {
+            stock: {
+              decrement: item.quantity,
+            },
+          },
+        });
+      }
+
+      // Create the order
+      return tx.order.create({
+        data: {
+          total,
+          userId: userId!,
+          status: 'PAID', // Simulating successful payment
+          
+          customerName: customer.name,
+          customerEmail: customer.email,
+          customerPhone: customer.phone,
+          shippingAddress: shipping.address,
+          shippingCity: shipping.city,
+          shippingState: shipping.state,
+          shippingZip: shipping.zip,
+
+          items: {
+            create: items.map((item: any) => ({
+              productId: item.id.split('-')[0],
+              quantity: item.quantity,
+              price: item.price,
+            })),
+          },
         },
-      },
+      });
     });
 
     // 3. Save Lead info (optional, but good for marketing)
@@ -95,12 +127,31 @@ export async function POST(req: Request) {
         email: customer.email,
         phone: customer.phone,
       }
-    });
+    }).catch(err => console.error("Error creating lead:", err));
+
+    // 4. Revalidate paths to clear cache and show updated stock
+    revalidatePath('/');
+    revalidatePath('/productos');
+    revalidatePath('/admin/dashboard');
+    revalidatePath('/producto/[id]', 'page');
 
     return NextResponse.json({ success: true, id: order.id });
 
-  } catch (error) {
-    console.error('Error creating order:', error);
-    return NextResponse.json({ error: 'Failed to create order' }, { status: 500 });
+  } catch (error: any) {
+    console.error('Checkout Error:', error);
+    
+    // Return specific error messages for known issues
+    if (error.message && (
+      error.message.startsWith('Stock insuficiente') || 
+      error.message.startsWith('Producto no encontrado') ||
+      error.message.includes('Foreign key constraint')
+    )) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    return NextResponse.json({ 
+      error: 'Error interno al procesar el pedido',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined 
+    }, { status: 500 });
   }
 }

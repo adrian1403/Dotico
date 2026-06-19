@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCart } from "@/lib/context/CartContext";
+import SafeImage from "./SafeImage";
+import HotSaleBadge from "./HotSaleBadge";
 
 interface ProductCardProps {
   product: {
@@ -12,68 +14,62 @@ interface ProductCardProps {
     imageUrl: string | null;
     isHotSale?: boolean;
   };
+  priority?: boolean;
 }
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, priority = false }: ProductCardProps) {
   const { addToCart } = useCart();
 
   return (
-    <div className="group block bg-white rounded-[1.5rem] overflow-hidden border border-brand-100 hover:border-brand-900/20 transition-all duration-700 hover:-translate-y-2 shadow-sm hover:shadow-2xl">
-      <Link href={`/producto/${product.id}`} className="block aspect-square bg-brand-50 overflow-hidden relative">
-        {product.imageUrl ? (
-          <>
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110"
-            />
-            {product.isHotSale && (
-              <img
-                src="/images/hotsale.png"
-                alt="HotSale"
-                className="absolute top-3 right-3 h-10 md:h-12 z-20 drop-shadow-xl animate-bounce-subtle"
-              />
-            )}
-          </>
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-brand-400 font-medium text-xs">Sin Imagen</div>
+    <article className="bg-white rounded-2xl border border-outline-variant/30 premium-shadow overflow-hidden group flex flex-col h-full hover:shadow-lg hover:border-primary-container/20 transition-all duration-500">
+      <div className="relative aspect-square overflow-hidden bg-surface-container-low">
+        <Link href={`/producto/${product.id}`} className="relative block w-full h-full">
+          <SafeImage
+            src={product.imageUrl || ""}
+            alt={product.name}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            fill
+            sizes="(max-width: 768px) 100vw, 33vw"
+            priority={priority}
+          />
+        </Link>
+        {product.isHotSale && (
+          <div className="absolute top-1 left-1 z-20 scale-[0.65] origin-top-left">
+            <HotSaleBadge size="small" />
+          </div>
         )}
-      </Link>
+      </div>
 
-      <div className="p-6 md:p-7">
-        <div className="flex justify-between items-start mb-3">
-          <Link href={`/producto/${product.id}`} className="flex-1">
-            <h3 className="text-lg font-black text-brand-900 tracking-tight group-hover:text-brand-900/60 transition-colors uppercase leading-tight">
+      <div className="p-5 flex flex-col flex-grow">
+        <div className="flex justify-between items-start mb-2">
+          <Link href={`/producto/${product.id}`} className="block">
+            <h3 className="font-headline text-base md:text-lg font-bold text-on-surface leading-tight line-clamp-1 group-hover:text-primary transition-colors duration-200">
               {product.name}
             </h3>
           </Link>
-          <span className="text-lg font-black text-brand-900 tracking-tighter italic ml-2">
-            ${product.price.toLocaleString()}
-          </span>
         </div>
-
-        <p className="text-[11px] text-brand-900/40 mb-8 line-clamp-2 font-medium leading-relaxed">
+        
+        <p className="text-on-surface-variant font-body text-xs md:text-sm mb-4 line-clamp-2 min-h-[2.5rem]">
           {product.description}
         </p>
 
-        <div className="flex gap-2">
+        <div className="mt-auto pt-2">
+          <div className="flex items-baseline gap-2 mb-4">
+            <span className="text-lg md:text-xl font-bold text-primary">
+              ${product.price.toLocaleString("es-MX", { minimumFractionDigits: 2 })}
+            </span>
+          </div>
           <button
-            onClick={() => addToCart(product)}
-            className="flex-1 bg-brand-900 text-white text-[10px] font-black uppercase tracking-[0.2em] py-4 rounded-2xl hover:bg-brand-800 transition-all active:scale-95 shadow-lg shadow-brand-900/10"
+            onClick={(e) => {
+              e.preventDefault();
+              addToCart(product);
+            }}
+            className="w-full bg-primary text-on-primary py-3 rounded-xl font-label text-xs font-semibold hover:bg-primary-container active:scale-[0.98] transition-all duration-200 cursor-pointer"
           >
-            Añadir
+            Añadir al Carrito
           </button>
-          <Link
-            href={`/producto/${product.id}`}
-            className="w-12 h-12 flex items-center justify-center border border-brand-100 rounded-2xl hover:bg-brand-50 transition-all text-brand-400"
-            aria-label="Ver detalles"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
