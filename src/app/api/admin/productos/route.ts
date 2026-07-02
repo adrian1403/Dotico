@@ -29,6 +29,7 @@ export async function POST(req: Request) {
         originalPrice: data.originalPrice ? parseFloat(data.originalPrice) : null,
         discountPercentage: data.discountPercentage ? parseInt(data.discountPercentage, 10) : null,
         images: data.images ? JSON.stringify(data.images) : null,
+        colors: data.colors ? JSON.stringify(data.colors) : null,
         specIndividual: data.specIndividual || null,
         specMatrimonial: data.specMatrimonial || null,
         specQueen: data.specQueen || null,

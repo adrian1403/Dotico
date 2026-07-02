@@ -37,6 +37,7 @@ interface ProductDetailClientProps {
     garantiaAnos?: string | null;
     confortDescription?: string | null;
     specTable?: string | null;
+    colors?: string | null;
   };
 }
 
@@ -57,9 +58,24 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
   const router = useRouter();
   const { addToCart, setIsOpen: setCartOpen } = useCart();
   
+  // Parse colors dynamically
+  const colors = (() => {
+    if (product.colors) {
+      try {
+        const parsed = typeof product.colors === 'string' ? JSON.parse(product.colors) : product.colors;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      } catch (e) {
+        console.error("Error parsing product colors", e);
+      }
+    }
+    return COLORS_CONFIG;
+  })();
+
   // Configurations State
   const [selectedSize, setSelectedSize] = useState(SIZES_CONFIG[1]); // Default Matrimonial
-  const [selectedColor, setSelectedColor] = useState(COLORS_CONFIG[0]); // Default Gris Jaspeado
+  const [selectedColor, setSelectedColor] = useState(colors[0] || COLORS_CONFIG[0]);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -431,7 +447,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
 
               {/* Color swatches */}
               <div className="flex items-center gap-3">
-                {COLORS_CONFIG.map((col) => {
+                {colors.map((col) => {
                   const isSelected = selectedColor.name === col.name;
                   return (
                     <button
@@ -444,7 +460,10 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                           : "hover:scale-105 opacity-80 hover:opacity-100"
                       }`}
                     >
-                      <div className={`w-8 h-8 rounded-full ${col.bgClass} border border-black/10`}></div>
+                      <div 
+                        className="w-8 h-8 rounded-full border border-black/10"
+                        style={{ backgroundColor: col.hex }}
+                      ></div>
                     </button>
                   );
                 })}

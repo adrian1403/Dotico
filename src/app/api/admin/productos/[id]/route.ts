@@ -20,6 +20,7 @@ const ProductSchema = z.object({
   originalPrice: z.coerce.number().nullable().optional(),
   discountPercentage: z.coerce.number().int().nullable().optional(),
   images: z.array(z.string()).optional(),
+  colors: z.array(z.object({ name: z.string(), hex: z.string() })).optional(),
   specIndividual: z.string().nullable().optional(),
   specMatrimonial: z.string().nullable().optional(),
   specQueen: z.string().nullable().optional(),
@@ -82,6 +83,7 @@ export async function PUT(
         originalPrice: data.originalPrice,
         discountPercentage: data.discountPercentage,
         images: data.images ? JSON.stringify(data.images) : null,
+        colors: data.colors ? JSON.stringify(data.colors) : null,
         specIndividual: data.specIndividual,
         specMatrimonial: data.specMatrimonial,
         specQueen: data.specQueen,
@@ -123,6 +125,11 @@ export async function DELETE(
     if (existingProduct?.imageUrl && existingProduct.imageUrl.includes('vercel-storage.com')) {
       await del(existingProduct.imageUrl).catch(e => console.error('Error eliminando blob en DELETE:', e));
     }
+
+    // Borrar ítems de órdenes asociados para evitar errores de clave foránea (foreign key constraints)
+    await prisma.orderItem.deleteMany({
+      where: { productId: id },
+    });
 
     await prisma.product.delete({
       where: { id },
